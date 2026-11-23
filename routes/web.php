@@ -30,6 +30,9 @@ use App\Http\Controllers\JapanAdminController;
 use App\Http\Controllers\AdminControlsController;
 use App\Http\Controllers\AuthPageController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\InfiniteProductsController;
+
+
 
 Route::prefix('japan')->name('japan.')->group(function () {
     Route::get('/', [JapanController::class, 'index'])->name('index');
@@ -158,7 +161,8 @@ Route::get('/search-products', [SearchController::class, 'searchProducts'])->nam
 Route::get('/products/savings', [ProductController::class, 'biggestSavings']);
 Route::get('/products/category', [ProductController::class, 'byCategory']);
 Route::get('/products/all', [ProductController::class, 'allProducts']);
-
+// ── Infinite scroll API — batched approved products with cycle loop ──
+Route::get('/api/products/scroll', [InfiniteProductsController::class, 'scroll']);
 
 
 Route::middleware(['auth'])->group(function () {

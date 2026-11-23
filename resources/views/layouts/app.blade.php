@@ -122,6 +122,12 @@
                 'related'  => false,
             ])
         @endforeach
+
+        {{-- Home page: infinite scroll of ALL approved products (fresh shuffle per cycle) --}}
+        @if (request()->routeIs('home'))
+            <x-infinite-products-section title="Keep Exploring — All Products" />
+        @endif
+
         {{-- @include('products.category', ['category' => 'Car Tools & Maintenance', 'id' => 'car']) --}}
         {{-- @include('products.category', ['category' => 'Mens Accessories', 'id' => 'cr']) --}}
     </main>

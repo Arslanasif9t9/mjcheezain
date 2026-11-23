@@ -70,7 +70,15 @@
             <div class="skeleton-shimmer rounded-2xl h-64 hidden lg:block"></div>
         </div>
 
-        <!-- Empty state -->
+        <!-- Loading spinner (shown during fetch) -->
+        <div id="infinite-products-loader" class="hidden flex justify-center py-6">
+            <div class="w-8 h-8 border-4 border-pink-200 border-t-pink-500 rounded-full animate-spin"></div>
+        </div>
+
+        <!-- Sentinel: IntersectionObserver watches this to trigger next batch -->
+        <div id="infinite-products-sentinel" class="h-2"></div>
+
+        <!-- Empty state (shown only when no approved products exist) -->
         <div id="list-empty" class="hidden text-center py-16">
             <div class="text-gray-300 text-6xl mb-4">🛍️</div>
             <p class="text-gray-500 text-lg">No products found</p>
@@ -79,63 +87,29 @@
     </section>
 </div>
 
+<script src="{{ asset('js/infinite-scroll.js') }}?v={{ @filemtime(public_path('js/infinite-scroll.js')) ?: 1 }}"></script>
 <script>
-    let allListingProducts = [];
-    let allListingImages = {};
+    (function () {
+        function init() {
+            if (!window.initInfiniteScroll) return;
 
-    async function loadAllProducts() {
-        try {
-            // Pass the page's ?category= filter through to the products endpoint.
-            // Without it, /products/all behaves exactly as before (backward compatible).
+            // Preserve the ?category= filter from the URL
             const pageParams = new URLSearchParams(window.location.search);
             const selectedCategory = (pageParams.get('category') || '').trim();
-            const fetchUrl = selectedCategory
-                ? '/products/all?category=' + encodeURIComponent(selectedCategory)
-                : '/products/all';
 
-            const response = await fetch(fetchUrl, {
-                headers: { 'Accept': 'application/json' }
+            window.initInfiniteScroll({
+                containerId: 'product-list',
+                sentinelId:  'infinite-products-sentinel',
+                loaderId:    'infinite-products-loader',
+                apiUrl:      '/api/products/scroll',
+                category:    selectedCategory,
+                batchSize:   12,
             });
-            const result = await response.json();
-
-            allListingProducts = result.data || [];
-            allListingImages = result.images || {};
-
-            renderListing(allListingProducts);
-        } catch (error) {
-            console.error('Failed to load products:', error);
-            document.getElementById('product-list').innerHTML = '';
-            document.getElementById('list-empty').classList.remove('hidden');
         }
-    }
-
-    function renderListing(products) {
-        const grid = document.getElementById('product-list');
-        const empty = document.getElementById('list-empty');
-
-        if (!products.length) {
-            grid.innerHTML = '';
-            empty.classList.remove('hidden');
-            return;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
         }
-        empty.classList.add('hidden');
-
-        const fragment = document.createDocumentFragment();
-
-        products.forEach((product) => {
-            const productImages = allListingImages[product.id];
-            const hasImage = productImages && productImages.length > 0 && productImages[0].image_path;
-            const imgUrl = hasImage
-                ? `/storage/vendor/products/images/${productImages[0].image_path}`
-                : '/img/default_img.png';
-
-            // ss10-style shared card (public/js/product-card.js)
-            fragment.appendChild(window.buildProductCard(product, imgUrl, 'grid'));
-        });
-
-        grid.innerHTML = '';
-        grid.appendChild(fragment);
-    }
-
-    document.addEventListener('DOMContentLoaded', loadAllProducts);
+    })();
 </script>
