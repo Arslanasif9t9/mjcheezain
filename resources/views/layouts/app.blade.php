@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @if(config('services.meta_pixel'))
+    <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{{ config('services.meta_pixel') }}');
+    fbq('track', 'PageView');
+    </script>
+    @endif
     <script src="{{ asset('js/img-fallback.js') }}"></script>
     <script src="{{ asset('js/page-loader.js') }}?v={{ @filemtime(public_path('js/page-loader.js')) ?: 1 }}"></script>
     <meta charset="UTF-8">
@@ -73,6 +84,8 @@
             display: none;
         }
     </style>
+
+    
 </head>
 <body class="">
     <!-- Display Session Messages -->

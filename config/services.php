@@ -18,6 +18,8 @@ return [
         'token' => env('POSTMARK_TOKEN'),
     ],
 
+    'meta_pixel' => env('META_PIXEL_ID'),
+
     'resend' => [
         'key' => env('RESEND_KEY'),
     ],

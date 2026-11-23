@@ -1550,4 +1550,13 @@
             });
         }
     </script>
+
+    <script>
+        fbq('track', 'ViewContent', {
+            content_ids: ['{{ $product->id }}'],
+            content_type: 'product',
+            value: {{ number_format($gst, 2, '.', '') }},
+            currency: 'PKR'
+        });
+    </script>
 @endsection

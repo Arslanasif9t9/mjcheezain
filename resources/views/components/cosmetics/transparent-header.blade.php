@@ -737,13 +737,24 @@
     #cosmetics-header-wrap #mobile-search-wrapper {
         display: none !important;
     }
-    /* Keep the search icon always visible (site-header JS only shows it on
-       scroll via inline styles — !important wins over those), except while
-       the inline search field is open. */
-    #cosmetics-header-wrap:not(.cos-search-open) #mobile-search-trigger {
+    /* Search icon: hidden at the top of the page (hero shows only the centered
+       MJ logo) and only shown once the header turns solid on scroll — i.e.
+       once the user is actually scrolling. Also hidden while the inline search
+       field is open (the close button takes over). */
+    #cosmetics-header-wrap.cos-solid:not(.cos-search-open) #mobile-search-trigger {
         max-width: 50px !important;
         opacity: 1 !important;
         pointer-events: auto !important;
+    }
+
+    /* Center MJ logo: visible at the top only. Once the header is solid
+       (scrolled), it fades out so the compact brand text + search icon
+       take over. */
+    #cosmetics-header-wrap #mobile-mj-logo {
+        transition: opacity .25s ease, left .3s ease, transform .3s ease !important;
+    }
+    #cosmetics-header-wrap.cos-solid #mobile-mj-logo {
+        opacity: 0;
     }
 
     /* Mobile: hamburger, search trigger and auth links go white over the video */
