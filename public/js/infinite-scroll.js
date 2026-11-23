@@ -1,15 +1,10 @@
 /**
- * Shared infinite scroll for the "All Products" section.
- * Used by:
- *   - Home page (via <x-infinite-products-section />)
- *   - Product listing page (product-list.blade.php)
- *
- * Algorithm:
- *   - Server returns approved products in shuffled batches of 12
- *   - Client appends them as user scrolls
- *   - When cycle completes (all products shown once), server sends
- *     a new next_seed → client resets offset=0 → fresh shuffle
- *   - Infinite loop, no repeat within a cycle, new order per cycle
+ * Infinite scroll — approved products, infinite cycle with fresh shuffle.
+ * - Batched load (12 per fetch)
+ * - Cycle restart (naya seed → naya shuffle → dobara shuru, kabhi khatam nahi)
+ * - Auto-chain: agar sentinel visible reh jaye (jaise last batch ke baad),
+ *   agla fetch khud trigger hota hai — scrolling kabhi rukti nahi
+ * - Scroll listener belt-and-suspenders (sab browsers ke liye, sirf purane ke liye nahi)
  */
 (function () {
     'use strict';
@@ -25,16 +20,26 @@
         const container = document.getElementById(containerId);
         const sentinel  = document.getElementById(sentinelId);
         const loader    = document.getElementById(loaderId);
-        if (!container || !sentinel) return;
+
+        if (!container || !sentinel) {
+            console.warn('[infinite] missing container/sentinel', containerId, sentinelId);
+            return;
+        }
+
+        console.log('[infinite] init', { apiUrl, category, batchSize });
 
         const state = {
-            loading:       false,
-            offset:        0,
-            seed:          0,
-            total:         0,
-            rendered:      0,
-            exhausted:     false,
+            loading:  false,
+            offset:   0,
+            seed:     0,
+            total:    0,
+            rendered: 0,
+            cycle:    0,
+            stopped:  false,   // only true on hard failure with zero products
         };
+
+        // Guard against runaway auto-chain loops (safety net)
+        let chainGuard = 0;
 
         function buildCard(product, images) {
             const productImages = images[product.id];
@@ -55,8 +60,14 @@
             state.rendered += products.length;
         }
 
+        function sentinelVisible() {
+            const rect = sentinel.getBoundingClientRect();
+            return rect.top < (window.innerHeight + 300) && rect.bottom > 0;
+        }
+
         async function fetchBatch() {
-            if (state.loading || state.exhausted) return;
+            if (state.loading || state.stopped) return;
+
             state.loading = true;
             if (loader) loader.classList.remove('hidden');
 
@@ -74,24 +85,40 @@
                 if (!res.ok) throw new Error('HTTP ' + res.status);
 
                 const json = await res.json();
+                const dataLen = (json.data || []).length;
 
-                // First batch → clear skeletons
+                console.log('[infinite] batch', {
+                    offset_before: state.offset,
+                    seed_before:   state.seed,
+                    items:         dataLen,
+                    total:         json.total,
+                    next_offset:   json.next_offset,
+                    next_seed:     json.next_seed,
+                    cycle_complete: json.cycle_complete,
+                });
+
                 if (state.rendered === 0 && state.offset === 0) {
                     container.innerHTML = '';
                 }
 
                 appendBatch(json.data || [], json.images || {});
 
-                state.total      = json.total || 0;
-                state.seed       = json.next_seed || 0;
-                state.offset     = json.next_offset || 0;
+                state.total  = json.total || 0;
+                state.seed   = json.next_seed || 0;
+                state.offset = json.next_offset || 0;
 
-                // If server says no more products exist (empty category)
-                if (state.rendered === 0 && (!json.data || json.data.length === 0)) {
-                    state.exhausted = true;
+                if (json.cycle_complete) {
+                    state.cycle += 1;
+                    console.log('[infinite] ✓ cycle ' + state.cycle + ' complete — new seed ' + state.seed);
+                }
+
+                // Only stop if server literally has zero products
+                if (state.rendered === 0 && dataLen === 0) {
+                    state.stopped = true;
+                    console.warn('[infinite] no products — stopped');
                 }
             } catch (err) {
-                console.error('[infinite-scroll] fetch failed', err);
+                console.error('[infinite] fetch failed', err);
                 if (state.rendered === 0) {
                     container.innerHTML =
                         '<div class="col-span-full text-center py-8 text-gray-400">' +
@@ -100,13 +127,36 @@
             } finally {
                 state.loading = false;
                 if (loader) loader.classList.add('hidden');
+
+                // ────────────────────────────────────────────────────
+                // THE FIX: auto-chain if sentinel is STILL visible.
+                // This is what makes the cycle loop actually restart:
+                // after the last batch of a cycle, sentinel stays in
+                // view, IntersectionObserver doesn't re-fire, so we
+                // trigger the next fetch ourselves.
+                // ────────────────────────────────────────────────────
+                if (!state.stopped && sentinelVisible()) {
+                    chainGuard += 1;
+                    if (chainGuard <= 50) {   // safety: max 50 chained fetches
+                        setTimeout(fetchBatch, 120);
+                    } else {
+                        console.warn('[infinite] chain guard tripped — pausing until user scrolls');
+                    }
+                } else {
+                    chainGuard = 0;
+                }
             }
         }
 
-        // First batch
+        // Reset chain guard on genuine user scroll (they're back in control)
+        window.addEventListener('scroll', function () {
+            chainGuard = 0;
+        }, { passive: true });
+
+        // ── 1. First batch — auto load immediately ─────────────────
         fetchBatch();
 
-        // IntersectionObserver — 300px pre-load
+        // ── 2. IntersectionObserver — primary trigger ─────────────
         if ('IntersectionObserver' in window) {
             const observer = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
@@ -114,20 +164,21 @@
                 });
             }, { rootMargin: '300px 0px' });
             observer.observe(sentinel);
-        } else {
-            // Fallback for ancient browsers
-            let ticking = false;
-            window.addEventListener('scroll', function () {
-                if (ticking) return;
-                ticking = true;
-                requestAnimationFrame(function () {
-                    if (sentinel.getBoundingClientRect().top < window.innerHeight + 300) {
-                        fetchBatch();
-                    }
-                    ticking = false;
-                });
-            }, { passive: true });
+            console.log('[infinite] observer attached');
         }
+
+        // ── 3. Scroll listener — fallback for EVERY browser ───────
+        // (previously this only ran when IntersectionObserver was
+        // missing; now it runs always as belt-and-suspenders)
+        let ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking || state.loading || state.stopped) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                if (sentinelVisible()) fetchBatch();
+                ticking = false;
+            });
+        }, { passive: true });
     }
 
     window.initInfiniteScroll = init;
