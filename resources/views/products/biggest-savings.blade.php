@@ -4,7 +4,7 @@
     <div class="flex gap-3 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-2" style="-ms-overflow-style:none;scrollbar-width:none;">
         @forelse($products as $product)
             @php
-                $cardPrice = $product->selling_price * 1.17;
+                $cardPrice = $product->selling_price;
                 $cardMrp = (float) ($product->mrp ?? 0);
                 $cardHasDiscount = $cardMrp && $cardMrp > $cardPrice;
                 $cardDiscountPct = $cardHasDiscount ? round((($cardMrp - $cardPrice) / $cardMrp) * 100) : 0;

@@ -173,7 +173,7 @@
                                         <p class="text-sm font-bold text-gray-800 leading-snug line-clamp-2">{{ $product->name }}</p>
                                     </a>
                                     <p class="text-[11px] text-gray-400 mt-0.5 truncate">{{ $product->category }} &middot; {{ $m_prd_code }}</p>
-                                    <p class="text-sm font-extrabold text-[#E85D85] mt-1">Rs. {{ number_format($product->selling_price * 1.17, 2) }}</p>
+                                    <p class="text-sm font-extrabold text-[#E85D85] mt-1">Rs. {{ number_format($product->selling_price, 2) }}</p>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between mt-3 pt-3 border-t border-pink-50">

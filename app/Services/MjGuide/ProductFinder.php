@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class ProductFinder
 {
     /** Same customer-price maths as product-card.js / product.blade.php (selling price + 17% GST). */
-    private const GST = 1.17;
+    private const GST = 1.0; // GST is added only at cart/checkout
 
     private const LIMIT = 12;
     private const SNIPPET_LEN = 140;

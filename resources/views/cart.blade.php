@@ -39,6 +39,10 @@
                                 <span class="font-medium">Shipping Fee</span>
                                 <span id="shippingFee" class="font-semibold">Rs. 0</span>
                             </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium">GST (17%)</span>
+                                <span id="gstAmount" class="font-semibold">Rs. 0</span>
+                            </div>
                         </div>
 
                         <div class="border-t border-gray-300 pt-4 mt-4">
@@ -186,12 +190,14 @@
             const subtotalElement = document.getElementById('subtotal');
             const shippingFeeElement = document.getElementById('shippingFee');
             const totalAmountElement = document.getElementById('totalAmount');
+            const gstElement = document.getElementById('gstAmount');
             const checkoutBtn = document.getElementById('checkoutBtn');
 
             if (cartState.items.length === 0) {
                 subtotalElement.textContent = 'Rs. 0';
                 shippingFeeElement.textContent = 'Rs. 0';
                 totalAmountElement.textContent = 'Rs. 0';
+                gstElement.textContent = 'Rs. 0';
                 checkoutBtn.disabled = true;
             } else {
                 subtotalElement.textContent = `Rs. ${cartState.totals.subtotal.toFixed(2)}`;
@@ -202,6 +208,7 @@
                     shippingFeeElement.textContent = `Rs. ${Number(cartState.totals.shipping_fee).toFixed(2)}`;
                     shippingFeeElement.classList.remove('text-green-600');
                 }
+                gstElement.textContent = `Rs. ${Number(cartState.totals.gst || 0).toFixed(2)}`;
                 totalAmountElement.textContent = `Rs. ${cartState.totals.total.toFixed(2)}`;
                 checkoutBtn.disabled = false;
             }
@@ -214,6 +221,7 @@
         // case the whole order ships free (Rs 0). Not prorated per item.
         function calculateTotalsFromState() {
             const subtotal = cartState.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const gst = Math.round(subtotal * {{ config('shop.gst_rate') }} * 100) / 100;
 
             const allFreeDelivery = cartState.items.length > 0 &&
                 cartState.items.every(item => !!item.free_delivery);
@@ -221,9 +229,10 @@
 
             cartState.totals = {
                 subtotal: subtotal,
+                gst: gst,
                 shipping_fee: shippingFee,
                 free_delivery: allFreeDelivery,
-                total: subtotal + shippingFee
+                total: subtotal + gst + shippingFee
             };
         }
 
@@ -458,11 +467,14 @@
                 const unit = Number(i.price) || 0;
                 return `- ${i.product_name} (x${qty}) — Rs. ${(unit * qty).toLocaleString()}`;
             });
-            const total = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 1), 0);
+            const sub = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 1), 0);
+            const gst = Math.round(sub * {{ config('shop.gst_rate') }} * 100) / 100;
 
             return 'Hi! I want to order:\n\n'
                 + (lines.length ? lines.join('\n') : 'My cart items')
-                + `\n\nTotal: Rs. ${total.toLocaleString()}`
+                + `\n\nSubtotal: Rs. ${sub.toLocaleString()}`
+                + `\nGST (17%): Rs. ${gst.toLocaleString()}`
+                + `\nTotal: Rs. ${(sub + gst).toLocaleString()}`
                 + `\n\n${window.location.origin}/cart`;
         }
 

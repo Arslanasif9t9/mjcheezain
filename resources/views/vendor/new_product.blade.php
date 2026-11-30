@@ -1679,7 +1679,7 @@
                             <div class="price-info mt-4">
                                 <div class="info-item">
                                     <span class="info-label">MRP Rule:</span>
-                                    <span class="info-value">MRP ≥ (Selling Price + GST)</span>
+                                    <span class="info-value">MRP ≥ (Selling Price)</span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Discount Display:</span>
@@ -2485,9 +2485,9 @@
             }
             
             // MRP must be at least equal to (selling price + GST)
-            if (mrp < sellingPriceWithGST) {
-                showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPriceWithGST)} (Selling Price + GST)`);
-                showMRPWarning(`MRP is below (Selling Price + GST)`);
+            if (mrp < sellingPrice) {
+                showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
+                showMRPWarning(`MRP is below (Selling Price)`);
                 return false;
             }
             
@@ -3089,9 +3089,9 @@
             // Validate MRP and show discount
             if (mrp > 0 && sellingPrice > 0) {
                 // Check if MRP is valid for discount
-                if (mrp > sellingPrice && mrp >= sellingPriceWithGST) {
+                if (mrp > sellingPrice && mrp >= sellingPrice) {
                     // Calculate discount percentage
-                    const discount = ((mrp - sellingPriceWithGST) / mrp) * 100;
+                    const discount = ((mrp - sellingPrice) / mrp) * 100;
                     
                     // Show discount calculation
                     discountCalculation.classList.remove('hidden');
@@ -3112,7 +3112,7 @@
                     if (mrp <= sellingPrice) {
                         mrpValidation.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i><span>MRP must be greater than selling price for discount</span>`;
                     } else {
-                        mrpValidation.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i><span>MRP should be at least Rs. ${formatCurrencyNumber(sellingPriceWithGST)}</span>`;
+                        mrpValidation.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i><span>MRP should be at least Rs. ${formatCurrencyNumber(sellingPrice)}</span>`;
                     }
                 }
             } else {
@@ -3151,7 +3151,7 @@
             
             if (mrp > 0 && sellingPrice > 0 && mrp > sellingPrice) {
                 // Calculate discount
-                const discount = ((mrp - sellingPriceWithGST) / mrp) * 100;
+                const discount = ((mrp - sellingPrice) / mrp) * 100;
                 
                 // Show MRP and discount
                 mrpContainer.classList.remove('hidden');
@@ -3637,8 +3637,8 @@
                     isValid = false;
                 }
                 
-                if (mrp < sellingPriceWithGST) {
-                    showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPriceWithGST)} (Selling Price + GST)`);
+                if (mrp < sellingPrice) {
+                    showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
                     isValid = false;
                 }
             }
@@ -3939,8 +3939,8 @@
                         isValid = false;
                     }
 
-                    if (mrp < sellingPriceWithGST) {
-                        showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPriceWithGST)} (Selling Price + GST)`);
+                    if (mrp < sellingPrice) {
+                        showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
                         isValid = false;
                     }
                 }

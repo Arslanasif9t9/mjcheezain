@@ -114,8 +114,8 @@ function check_product(array $f, $strict)
     if (!isset($f['shipping_method']) || !in_array($f['shipping_method'], ['standard', 'express', 'local'], true)) $errs[] = 'shipping_method standard/express/local me se ho';
     if (!isset($f['selling_price']) || (float) $f['selling_price'] <= 0) $errs[] = 'selling_price > 0 ho';
     if (isset($f['description']) && words($f['description']) < 100) $errs[] = 'description 100+ words ki ho (abhi ' . words($f['description']) . ')';
-    if (isset($f['mrp']) && $f['mrp'] !== null && isset($f['selling_price']) && (float) $f['mrp'] < (float) $f['selling_price'] * 1.17) {
-        $errs[] = 'MRP >= selling + 17% GST ho (kam az kam ' . round((float) $f['selling_price'] * 1.17, 2) . ')';
+    if (isset($f['mrp']) && $f['mrp'] !== null && isset($f['selling_price']) && (float) $f['mrp'] < (float) $f['selling_price']) {
+        $errs[] = 'MRP must not be lower than selling price (at least ' . round((float) $f['selling_price'], 2) . ')';
     }
     return $errs;
 }

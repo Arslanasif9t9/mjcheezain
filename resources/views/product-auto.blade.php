@@ -224,7 +224,7 @@
         $primaryImage = $imageUrls[0];
         
         // Calculate GST and discount
-        $gst = $productPrice * 1.17;
+        $gst = $productPrice;
         $discount = 0;
         if ($productOriginalPrice > $gst) {
             $discount = round((($productOriginalPrice - $gst) / $productOriginalPrice) * 100);

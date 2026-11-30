@@ -49,7 +49,7 @@
                 <div id="vendor-product-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
                     @foreach($products as $product)
                         @php
-                            $cardPrice = $product->selling_price * 1.17;
+                            $cardPrice = $product->selling_price;
                             $cardMrp = (float) ($product->mrp ?? $product->original_price ?? 0);
                             $cardHasDiscount = $cardMrp && $cardMrp > $cardPrice;
                             $cardDiscountPct = $cardHasDiscount ? round((($cardMrp - $cardPrice) / $cardMrp) * 100) : 0;

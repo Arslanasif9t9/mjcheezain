@@ -94,7 +94,7 @@ class CheckoutController extends Controller
         $shipping = $cartItems->isEmpty()
             ? 0
             : ($cartItems->contains(fn($item) => !$item->free_delivery) ? 300 : 0);
-        $tax = round($subtotal * 0.025, 2); // Fixed 2.5% tax (payment processor fee)
+        $tax = round($subtotal * config('shop.gst_rate'), 2); // GST
         $total = $subtotal + $shipping + $tax;
         // dd($cartItems);
 
@@ -151,8 +151,12 @@ class CheckoutController extends Controller
                 return "- {$item->name} (x{$item->quantity}) — Rs. " . number_format($item->price * $item->quantity);
             })->implode("\n");
 
+            $wSub = $pendingItems->sum(fn($i) => $i->price * $i->quantity);
+            $wGst = round($wSub * config('shop.gst_rate'), 2);
             $message = "Hi! I want to order:\n\n" . ($lines ?: 'My cart items') .
-                "\n\nTotal: Rs. " . number_format($pendingItems->sum(fn($i) => $i->price * $i->quantity));
+                "\n\nSubtotal: Rs. " . number_format($wSub) .
+                "\nGST (17%): Rs. " . number_format($wGst) .
+                "\nTotal: Rs. " . number_format($wSub + $wGst);
 
             return response()->json([
                 'success' => false,
@@ -187,8 +191,8 @@ class CheckoutController extends Controller
             })
             ->exists();
         $shipping = $hasPaidShippingItem ? 300 : 0;
-        $tax = round($subtotal * 0.025, 2);
-        $totalAmount = round($subtotal + $shipping + $tax, 2);
+        $gst = round($subtotal * config('shop.gst_rate'), 2);
+        $totalAmount = round($subtotal + $shipping + $gst, 2);
 
         $orderId = DB::table('orders')->insertGetId([
             'user_id' => $userId,

@@ -1388,7 +1388,7 @@
             const previewDiscount = document.getElementById('previewDiscount');
 
             if (mrp > 0 && sellingPrice > 0 && mrp > sellingPrice) {
-                const discount = ((mrp - sellingPriceWithGST) / mrp) * 100;
+                const discount = ((mrp - sellingPrice) / mrp) * 100;
                 
                 mrpContainer.classList.remove('hidden');
                 discountContainer.classList.remove('hidden');

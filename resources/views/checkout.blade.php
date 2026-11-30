@@ -319,7 +319,6 @@
                         <div class="space-y-2.5 mb-4 max-h-64 overflow-y-auto pr-1">
                             @if($cartItems->count() > 0)
                                 @foreach($cartItems as $item)
-                                    @php($item->selling_price *= 1.17)
                                     <div class="flex items-center gap-2.5 p-2 rounded-xl border border-pink-50 bg-pink-50/30">
                                         <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden relative">
                                             @if($item->primary_image)
@@ -359,7 +358,7 @@
                                 @endif
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-gray-500">Tax (2.5%)</span>
+                                <span class="text-gray-500">GST (17%)</span>
                                 <span class="text-gray-800 font-medium">Rs. {{ number_format($tax, 2) }}</span>
                             </div>
                             <div class="border-t border-pink-50 pt-2.5">

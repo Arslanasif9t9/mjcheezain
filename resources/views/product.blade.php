@@ -284,7 +284,7 @@
             <!-- Right Column: Product Info & CTA -->
             <div class="mt-4 md:mt-32 col-span-2 relative px-4 sm:px-0">
                 @php
-                    $gst = $product->selling_price * 1.17;
+                    $gst = $product->selling_price;
                     // Guard against products with no / zero MRP (avoids divide-by-zero 500)
                     $discount = ($product->mrp && $product->mrp > 0)
                         ? round((($product->mrp - $gst) / $product->mrp) * 100)

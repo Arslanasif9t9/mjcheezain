@@ -78,7 +78,7 @@ class CartController extends Controller
                 'session_id' => $sessionId,
                 'product_id' => $request->product_id,
                 'quantity' => $request->quantity,
-                'price' => $product->selling_price*1.17
+                'price' => $product->selling_price
             ]);
         // }
             
@@ -128,7 +128,7 @@ class CartController extends Controller
             'product_id' => $product_id,
             'quantity' => $quantity,
             // Same pricing rule as addToCart() so checkout math is consistent
-            'price' => $product->selling_price * 1.17,
+            'price' => $product->selling_price,
             'single_buy' => true
         ]);
         // dd($temp);
@@ -209,7 +209,7 @@ class CartController extends Controller
 
         // Calculate totals
         $subtotal = $cartItems->sum(function($item) {
-            return $item->cq * $item->selling_price * 1.17;
+            return $item->cq * $item->price;
         });
 
         // Same flat-per-order shipping rule as CheckoutController::checkout():
@@ -219,7 +219,7 @@ class CartController extends Controller
         $shipping = $cartItems->isEmpty()
             ? 0
             : ($cartItems->contains(fn($item) => !$item->free_delivery) ? 300 : 0);
-        $tax = round($subtotal * 0.025, 2); // Fixed 2.5% tax (payment processor fee)
+        $tax = round($subtotal * config('shop.gst_rate'), 2); // $tax now means GST
         $total = $subtotal + $shipping + $tax;
 
         if(!$user) {
@@ -317,6 +317,7 @@ class CartController extends Controller
                 'items' => [],
                 'totals' => [
                     'subtotal' => 0,
+                    'gst' => 0,
                     'shipping_fee' => 0,
                     'total' => 0
                 ]
@@ -334,13 +335,15 @@ class CartController extends Controller
             return (bool) $item->free_delivery;
         });
         $shippingFee = $allFreeDelivery ? 0 : 300;
-        $total = $subtotal + $shippingFee;
+        $gst = round($subtotal * config('shop.gst_rate'), 2);
+        $total = $subtotal + $gst + $shippingFee;
 
         return response()->json([
             'success' => true,
             'items' => $cartItems,
             'totals' => [
                 'subtotal' => $subtotal,
+                'gst' => $gst,
                 'shipping_fee' => $shippingFee,
                 'free_delivery' => $allFreeDelivery,
                 'total' => $total

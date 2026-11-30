@@ -18,7 +18,7 @@
         mode = mode || 'slider';
 
         // Same price maths as the single-product page (selling price + 17% GST)
-        var price = product.selling_price * 1.17;
+        var price = Number(product.selling_price);
         var mrp = parseFloat(product.mrp || product.original_price || 0);
         var hasDiscount = mrp && mrp > price;
         var discountPct = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;

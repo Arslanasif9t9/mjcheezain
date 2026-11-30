@@ -152,7 +152,7 @@
 
     function productCard(p, index) {
         // same customer-price maths as every card on the site (selling price + 17% GST)
-        var price = p.selling_price * 1.17;
+        var price = Number(p.selling_price);
         var mrp = Number(p.mrp) || 0;
         var hasDiscount = mrp > price;
         var off = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
@@ -363,7 +363,7 @@
             var t = String(m.text);
             if (m.products && m.products.length) {
                 t += '\n[shown to user: ' + m.products.map(function (p) {
-                    return p.name + ' — Rs. ' + Math.round(p.selling_price * 1.17);
+                    return p.name + ' — Rs. ' + Math.round(p.selling_price);
                 }).join('; ') + ']';
             }
             return { role: m.role, text: t.slice(0, 2500) };
