@@ -21,7 +21,7 @@
             <div class="flex flex-row overflow-x-auto pb-2 gap-2 whitespace-nowrap md:flex-wrap md:overflow-x-visible md:pb-0 scrollbar-none">
                 <button class="btn-brand-gradient px-4 py-1.5 text-sm font-medium rounded-full transition duration-200 shadow-sm">All</button>
                 <a href="/cosmetics" class="no-underline"><button class="px-4 py-1.5 text-sm font-medium rounded-full bg-white text-gray-700 hover:text-pink-600 hover:border-pink-200 border border-gray-200 transition duration-200 shadow-sm"><span class="PFDI">MJ</span> Cosmetics</button></a>
-                <a href="/auto-parts" class="no-underline"><button class="px-4 py-1.5 text-sm font-medium rounded-full bg-white text-gray-700 hover:text-pink-600 hover:border-pink-200 border border-gray-200 transition duration-200 shadow-sm"><span class="PFDI">MJ</span> Fregrance</button></a>
+                <a href="/mjperfume" class="no-underline"><button class="px-4 py-1.5 text-sm font-medium rounded-full bg-white text-gray-700 hover:text-pink-600 hover:border-pink-200 border border-gray-200 transition duration-200 shadow-sm"><span class="PFDI">MJ</span> Fregrance</button></a>
             </div>
             <!-- Golden Divider Line -->
             <div class="h-[3px] bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600 rounded-full w-full mt-4 shadow-sm"></div>
@@ -37,14 +37,14 @@
 
                 <!-- Content Overlay -->
                 <!-- <div class="absolute inset-0 flex flex-col justify-end p-6 sm:p-8 bg-gradient-to-t from-black/60 via-black/20 to-transparent"> -->
-                <div class="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
+                <!-- <div class="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
                     <h2 class="text-2xl sm:text-4xl font-light text-white mb-3 tracking-wide drop-shadow-lg">
                         Indulge in Elegance!
                     </h2>
                     <button type="button" onclick="location.href='/cosmetics'" class="w-fit px-5 py-2.5 bg-white text-gray-900 text-sm font-bold rounded-xl shadow-lg hover:bg-gray-200 transition duration-300">
                         Shop Now
                     </button>
-                </div>
+                </div> -->
             </a>
 
             <!-- 2. Horizontal scrollable list on mobile, stacked column on desktop -->
@@ -54,22 +54,22 @@
                 <a href="/products/all-page?category=Jewelry+%26+Accessories" class="block scroll-animate opacity-0 translate-y-12 transition-all duration-700 ease-out relative h-[430px] sm:h-[480px] lg:h-[240px] w-[80vw] lg:w-auto flex-shrink-0 snap-start rounded-2xl overflow-hidden shadow-lg group cursor-pointer">
                     <img src="{{ asset('img/hero-2.jpeg') }}"
                          alt="Red Lipstick" class="w-full h-full object-cover brightness-95 group-hover:scale-110 transition duration-500">
-                    <div class="absolute top-0 left-0 p-4">
+                    <!-- <div class="absolute top-0 left-0 p-4">
                         <h3 class="text-sm sm:text-lg font-semibold text-gray-800 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-lg">
                             Matte Finish
                         </h3>
-                    </div>
+                    </div> -->
                 </a>
 
                 <!-- Bottom Small Card: Apparel/Model (tall Amazon-style card on mobile, whole card clickable) -->
-                <a href="/products/all-page?category={{ urlencode("Women's Fashion") }}" class="block scroll-animate opacity-0 translate-y-12 transition-all duration-700 ease-out relative h-[430px] sm:h-[480px] lg:h-[240px] w-[80vw] lg:w-auto flex-shrink-0 snap-start rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style="transition-delay: 150ms;">
-                    <img src="{{ asset('img/hero-3.jpeg') }}"
+                <a href="/mjperfume" class="block scroll-animate opacity-0 translate-y-12 transition-all duration-700 ease-out relative h-[430px] sm:h-[480px] lg:h-[240px] w-[80vw] lg:w-auto flex-shrink-0 snap-start rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style="transition-delay: 150ms;">
+                    <img src="{{ asset('img/hero-3-2.jpeg') }}"
                          alt="Summer Apparel" class="w-full h-full object-cover brightness-95 group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/50 to-transparent">
+                    <!-- <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/50 to-transparent">
                         <h3 class="text-lg sm:text-xl font-bold text-white drop-shadow-md">
                             The Coastal Look
                         </h3>
-                    </div>
+                    </div> -->
                 </a>
 
             </div>

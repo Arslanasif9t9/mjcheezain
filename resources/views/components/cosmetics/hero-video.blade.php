@@ -51,7 +51,8 @@
         Your browser does not support the video tag.
     </video> -->
     <div class="absolute inset-0 w-full h-full object-cover z-0">
-        <img src="{{ asset('img/hero-1.jpeg') }}" alt="" style="width: 99vw; height: 100vh; object-fit: cover;">
+        <img src="{{ asset('img/hero-2-pc.jpeg') }}" alt="" style="width: 99vw; height: 100vh; object-fit: fit;" class="block sm:hidden">
+        <img src="{{ asset('img/hero-2-phone.jpeg') }}" alt="" style="width: 99vw; height: 100vh; object-fit: fit;" class="hidden sm:block">
     </div>
 
     <!-- Video Overlay -->

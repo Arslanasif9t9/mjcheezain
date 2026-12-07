@@ -54,13 +54,16 @@ Route::prefix('japanadmin')->middleware('japanadmin.auth')->group(function () {
     Route::post('/products/{id}/delete', [JapanAdminController::class, 'destroy']);
 });
 
+// mj perfume 
+Route::get('/mjperfume', [AutoPartsProductShowController::class, 'publicIndex'])->name('index');
+
 // Auto Parts Public Routes
-Route::prefix('auto-parts')->name('auto-parts.')->group(function () {
-    Route::get('/', [AutoPartsProductShowController::class, 'publicIndex'])->name('index');
-    Route::get('/api/products', [AutoPartsProductShowController::class, 'apiProducts'])->name('api.products');
-    Route::get('/api/filters', [AutoPartsProductShowController::class, 'apiFilters'])->name('api.filters');
-    Route::get('/product/{id}', [AutoPartsProductShowController::class, 'publicShow'])->name('show');
-});
+// Route::prefix('auto-parts')->name('auto-parts.')->group(function () {
+//     Route::get('/', [AutoPartsProductShowController::class, 'publicIndex'])->name('index');
+//     Route::get('/api/products', [AutoPartsProductShowController::class, 'apiProducts'])->name('api.products');
+//     Route::get('/api/filters', [AutoPartsProductShowController::class, 'apiFilters'])->name('api.filters');
+//     Route::get('/product/{id}', [AutoPartsProductShowController::class, 'publicShow'])->name('show');
+// });
 
 Route::get('/auto/{id}', [AutoPartsProductShowController::class, 'singleShow']);
 
@@ -105,10 +108,10 @@ if (app()->environment('local')) {
 
 
 // Public routes
-Route::get('/', function () {
-    return view('brands.japan-coming-soon');
-})->name('coming-soon');
-Route::get('/a456', [HomeController::class, 'index'])->name('home');
+// Route::get('/', function () {
+//     return view('brands.japan-coming-soon');
+// })->name('coming-soon');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('cosmetics', [HomeController::class, 'cosmetics']);
 Route::get('/product-listing', [HomeController::class, 'productList']);
 Route::get('/products/all-page', [HomeController::class, 'productList']); // filtered listing page (?category=)

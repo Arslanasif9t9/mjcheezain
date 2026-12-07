@@ -13,10 +13,10 @@
                 ->leftJoin('vendor_basic_info as vbi', 'u.user_id', '=', 'vbi.user_id')
                 ->where('vp.position', 'approved')
                 ->where('u.type', 'vendor')
-                ->groupBy('u.user_id', 'vbi.full_name', 'vbi.profile_picture', 'u.verified')
+                ->groupBy('u.user_id', 'vbi.store_name', 'vbi.profile_picture', 'u.verified')
                 ->select(
                     'u.user_id as id',
-                    \Illuminate\Support\Facades\DB::raw("COALESCE(NULLIF(vbi.full_name, ''), 'MJ Store') as name"),
+                    \Illuminate\Support\Facades\DB::raw("COALESCE(NULLIF(vbi.store_name, ''), 'MJ Store') as name"),
                     'vbi.profile_picture',
                     'u.verified as is_verified',
                     \Illuminate\Support\Facades\DB::raw('COUNT(vp.id) as product_count')
