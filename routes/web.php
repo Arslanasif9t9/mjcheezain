@@ -314,10 +314,16 @@ Route::middleware(['auth'])->group(function () {
 
 // Customer addresses — must be logged in (rows are keyed to the user)
 Route::middleware(['auth'])->group(function () {
-    Route::post('/customer/address/save', [AddressController::class, 'saveAddress']);
-    Route::get('/customer/address/get/{id}', [AddressController::class, 'getAddress']);
-    Route::get('/customer/address/set-default/{id}', [AddressController::class, 'setDefault'])->name('addresses.set_default');
-    Route::get('/customer/address/delete/{id}', [AddressController::class, 'delete'])->name('addresses.delete');
+    // Existing address CRUD
+    Route::post('/customer/address/save',              [AddressController::class, 'saveAddress']);
+    Route::get('/customer/address/get/{id}',           [AddressController::class, 'getAddress']);
+    Route::get('/customer/address/set-default/{id}',   [AddressController::class, 'setDefault'])->name('addresses.set_default');
+    Route::get('/customer/address/delete/{id}',        [AddressController::class, 'delete'])->name('addresses.delete');
+
+    // NEW: Location cascading endpoints (Province → District → City/Area)
+    Route::get('/customer/address/provinces',          [AddressController::class, 'getProvinces']);
+    Route::get('/customer/address/districts/{id}',     [AddressController::class, 'getDistricts']);
+    Route::get('/customer/address/cities/{id}',        [AddressController::class, 'getCities']);
 });
 
 Route::post('/favorites/toggle', [FavoriteController::class, 'toggleFavorite']);

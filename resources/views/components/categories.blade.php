@@ -21,9 +21,12 @@
         'Personal Care & Daily Essentials'      => 'img/categories/Personal Care & Daily Essentials.jpeg',
         'Fashion & Clothing'    => 'img/categories/Fashion & Clothing.jpeg',
         'Smart Home & Gadgets'  => 'img/categories/Smart Home & Gadgets.jpeg',
-        'Fragrances & Scents'   => 'img/categories/Fragrances & Scents.jpeg',
+        'Fragrances & Scents'   => 'img/categories/Fragrances & Scents-2.jpeg',
         'Fitness & Gym Equipment'   => 'img/categories/Fitness & Gym Equipment.jpeg',
-        'Gym Accessories'   => 'img/categories/Gym Accessories.jpeg'
+        'Gym Accessories'       => 'img/categories/Gym Accessories.jpeg',
+        'Electronics'       => 'img/categories/Electronics.jpeg',
+        'Kids & Stationery'       => 'img/categories/Kids & Stationery.jpeg',
+
 
     ];
 @endphp

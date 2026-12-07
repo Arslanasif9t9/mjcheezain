@@ -50,9 +50,16 @@
         <source src="{{ asset('video/cosmetics.mp4') }}" type="video/mp4">
         Your browser does not support the video tag.
     </video> -->
-    <div class="absolute inset-0 w-full h-full object-cover z-0">
-        <img src="{{ asset('img/hero-2-pc.jpeg') }}" alt="" style="width: 99vw; height: 100vh; object-fit: fit;" class="block sm:hidden">
-        <img src="{{ asset('img/hero-2-phone.jpeg') }}" alt="" style="width: 99vw; height: 100vh; object-fit: fit;" class="hidden sm:block">
+    <div class="absolute inset-0 w-full h-full z-0">
+        <picture>
+            <!-- Desktop (≥ 640px) → PC image -->
+            <source media="(min-width: 640px)" srcset="{{ asset('img/hero-2-pc.jpeg') }}">
+
+            <!-- Mobile default → Phone image -->
+            <img src="{{ asset('img/hero-2-phone.jpeg') }}"
+                alt=""
+                class="w-full h-full object-cover block">
+        </picture>
     </div>
 
     <!-- Video Overlay -->
