@@ -31,8 +31,10 @@ use App\Http\Controllers\AdminControlsController;
 use App\Http\Controllers\AuthPageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\InfiniteProductsController;
+use App\Http\Controllers\SocialAuthController;
 
-
+Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle'])->name('google.redirect');
+Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 Route::prefix('japan')->name('japan.')->group(function () {
     Route::get('/', [JapanController::class, 'index'])->name('index');

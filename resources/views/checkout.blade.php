@@ -13,17 +13,40 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; }
+
+        /* Location selector styles */
+        #checkout-location-dropdown { animation: ckDropIn 0.15s ease-out; }
+        @keyframes ckDropIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .ck-location-item { transition: background-color 0.1s ease; cursor: pointer; }
+        .ck-location-item:hover { background-color: #fdf2f8; }
+        .ck-breadcrumb-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            font-size: 12px;
+            background-color: #fdf2f8;
+            color: #db2777;
+            border-radius: 9999px;
+        }
+        #checkout-location-list {
+            max-height: 240px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        #checkout-location-list::-webkit-scrollbar { width: 6px; }
+        #checkout-location-list::-webkit-scrollbar-thumb { background: #f3c3d2; border-radius: 10px; }
     </style>
 </head>
 <body class="bg-gray-50">
-    <!-- Header -->
     <x-cosmetics.header :user="$user ?? null" :vendor="$vendor ?? null" :profile="$profile ?? null" :dashboardPage="$dashboardPage ?? null" :imgPath="$imgPath ?? null" />
 
-    <!-- Checkout Section -->
     <section id="main" class="py-8">
         <div class="container mx-auto px-4">
             <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Checkout Form -->
                 <div class="lg:w-2/3">
                     <form id="checkout-form" action="{{ route('checkout.process') }}" method="POST" class="bg-white rounded-2xl p-4 sm:p-6 relative overflow-hidden" style="box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);">
                         @csrf
@@ -45,6 +68,25 @@
                             <div class="space-y-2">
                                 @if($addresses->count() > 0)
                                     @foreach($addresses as $index => $address)
+                                        @php
+                                            // Location line: naya column prefer, warna purane city+state se fallback
+                                            $locText = $address->location_display ?? '';
+                                            if (!$locText) {
+                                                $parts = [];
+                                                if (!empty($address->city))  $parts[] = $address->city;
+                                                if (!empty($address->state)) $parts[] = $address->state;
+                                                $locText = implode(', ', $parts);
+                                            }
+
+                                            // Build full address string safely
+                                            $addrParts = [];
+                                            if (!empty($address->address_line1)) $addrParts[] = $address->address_line1;
+                                            if (!empty($address->address_line2)) $addrParts[] = $address->address_line2;
+                                            if (!empty($locText))                $addrParts[] = $locText;
+                                            if (!empty($address->zip_code))      $addrParts[] = $address->zip_code;
+                                            if (!empty($address->country))       $addrParts[] = $address->country;
+                                            $fullAddressText = implode(', ', $addrParts);
+                                        @endphp
                                         <label class="flex items-start p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200">
                                             <input type="radio" name="address_id" value="{{ $address->id }}" class="text-primary focus:ring-primary mt-0.5" {{ $address->is_default ? 'checked' : ($index == 0 ? 'checked' : '') }}>
                                             <div class="ml-2.5 flex-1 min-w-0">
@@ -58,9 +100,7 @@
                                                     </div>
                                                     <span class="text-xs text-gray-400 flex-shrink-0">{{ $address->phone }}</span>
                                                 </div>
-                                                <p class="text-xs text-gray-500 mt-0.5 line-clamp-2 m-0">
-                                                    {{ $address->address_line1 }}@if($address->address_line2), {{ $address->address_line2 }}@endif, {{ $address->city }}, {{ $address->state }} {{ $address->zip_code }}, {{ $address->country }}
-                                                </p>
+                                                <p class="text-xs text-gray-500 mt-0.5 line-clamp-2 m-0">{{ $fullAddressText }}</p>
                                             </div>
                                         </label>
                                     @endforeach
@@ -73,7 +113,7 @@
                                     </div>
                                 @endif
 
-                                <!-- Option to add new address -->
+                                <!-- New Address Form -->
                                 <div id="new-address-section" class="hidden">
                                     <div class="p-4 border border-dashed border-pink-200 rounded-xl bg-pink-50/40">
                                         <h3 class="font-semibold text-gray-800 mb-3">Add New Address</h3>
@@ -91,11 +131,48 @@
                                             <input type="tel" name="phone" placeholder="Phone Number" class="w-full border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
                                             <textarea name="address_line1" placeholder="Address Line 1" rows="2" class="w-full border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
                                             <input type="text" name="address_line2" placeholder="Address Line 2 (Optional)" class="w-full border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
-                                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                                <input type="text" name="city" placeholder="City" class="border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
-                                                <input type="text" name="state" placeholder="State" class="border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+
+                                            <!-- ========== LOCATION SELECTOR ========== -->
+                                            <div class="relative" id="checkout-location-selector">
+                                                <label class="block text-xs font-semibold text-gray-500 mb-1">Province, District, City / Area *</label>
+
+                                                <div class="relative">
+                                                    <input type="text" id="checkout-location-display" readonly placeholder="Click to select location"
+                                                        class="w-full border border-pink-100 rounded-xl px-3 py-2 pr-10 text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white">
+                                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                                                        <i class="fas fa-map-marker-alt"></i>
+                                                    </span>
+                                                </div>
+
+                                                <input type="hidden" id="checkout_province_id" name="province_id" value="">
+                                                <input type="hidden" id="checkout_district_id" name="district_id" value="">
+                                                <input type="hidden" id="checkout_city_id" name="city_id" value="">
+                                                <input type="hidden" id="checkout_location_display_hidden" name="location_display" value="">
+                                                <input type="hidden" name="country" value="Pakistan">
+
+                                                <div id="checkout-location-dropdown" class="hidden absolute left-0 right-0 mt-2 z-40 bg-white border border-pink-100 rounded-xl shadow-xl overflow-hidden">
+                                                    <div id="checkout-location-breadcrumb" class="px-3 pt-3 pb-2 border-b border-gray-100 flex flex-wrap gap-1.5 items-center"></div>
+                                                    <div class="px-3 py-2 border-b border-gray-100">
+                                                        <div class="relative">
+                                                            <input type="text" id="checkout-location-search" placeholder="Search..."
+                                                                class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300">
+                                                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                                                <i class="fas fa-search text-xs"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div id="checkout-location-list" class="py-1"></div>
+                                                    <div class="px-3 py-2 bg-gray-50 border-t border-gray-100 text-[11px] text-gray-500 flex items-center justify-between">
+                                                        <span><i class="fas fa-info-circle mr-1"></i>Select step by step</span>
+                                                        <button type="button" id="checkout-location-close-btn" class="text-pink-500 hover:underline">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- ========== /LOCATION SELECTOR ========== -->
+
+                                            <div class="grid grid-cols-2 gap-3">
                                                 <input type="text" name="zip_code" placeholder="Zip Code" class="border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
-                                                <input type="text" name="country" placeholder="Country" value="Pakistan" class="border border-pink-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+                                                <input type="text" value="Pakistan" disabled class="border border-pink-100 rounded-xl px-3 py-2 text-sm bg-gray-100 text-gray-500">
                                             </div>
                                             <div class="flex justify-end space-x-2">
                                                 <button type="button" onclick="cancelNewAddress()" class="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50">Cancel</button>
@@ -105,7 +182,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Use different address option -->
                                 <label class="flex items-center p-3 border border-dashed border-pink-200 rounded-xl cursor-pointer hover:border-primary transition-colors duration-200" onclick="showNewAddressSection()">
                                     <input type="radio" name="address_id" value="new" class="text-primary focus:ring-primary">
                                     <div class="ml-2.5 flex-1">
@@ -122,7 +198,6 @@
                                 Payment Method
                             </h2>
                             <div class="space-y-2">
-                                <!-- Credit/Debit Card Payment -->
                                 <label class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="showCreditCardForm()">
                                     <input type="radio" name="payment_method" value="credit_card" class="text-primary focus:ring-primary">
                                     <div class="ml-2.5 flex items-center gap-2.5 flex-1 min-w-0">
@@ -136,22 +211,12 @@
                                     </div>
                                 </label>
 
-                                <!-- Credit Card Form (Hidden by default) -->
                                 <div id="credit-card-form" class="hidden p-4 border border-pink-100 rounded-xl bg-pink-50/30">
                                     <div class="space-y-4">
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                                Card Number *
-                                            </label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Card Number *</label>
                                             <div class="relative">
-                                                <input 
-                                                    type="text" 
-                                                    name="card_number"
-                                                    id="cardNumber"
-                                                    maxlength="19"
-                                                    placeholder="1234 5678 9012 3456"
-                                                    class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm pl-12 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300"
-                                                >
+                                                <input type="text" name="card_number" id="cardNumber" maxlength="19" placeholder="1234 5678 9012 3456" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm pl-12 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300">
                                                 <div class="absolute left-3 top-3 flex space-x-2">
                                                     <div class="w-8 h-5 bg-red-600 rounded-sm"></div>
                                                     <div class="w-8 h-5 bg-[#E85D85] rounded-sm"></div>
@@ -159,64 +224,32 @@
                                                 </div>
                                             </div>
                                         </div>
-
                                         <div class="grid grid-cols-2 gap-4">
                                             <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                                    Expiry Date *
-                                                </label>
-                                                <input 
-                                                    type="text" 
-                                                    name="card_expiry"
-                                                    id="expiryDate"
-                                                    maxlength="5"
-                                                    placeholder="MM/YY"
-                                                    class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300"
-                                                >
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Expiry Date *</label>
+                                                <input type="text" name="card_expiry" id="expiryDate" maxlength="5" placeholder="MM/YY" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300">
                                             </div>
                                             <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                                    CVV *
-                                                </label>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">CVV *</label>
                                                 <div class="relative">
-                                                    <input 
-                                                        type="password" 
-                                                        name="card_cvv"
-                                                        id="cvv"
-                                                        maxlength="4"
-                                                        placeholder="123"
-                                                        class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300"
-                                                    >
+                                                    <input type="password" name="card_cvv" id="cvv" maxlength="4" placeholder="123" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300">
                                                     <button type="button" onclick="toggleCVV()" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700">
                                                         <i class="fas fa-eye"></i>
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
-
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                                Cardholder Name *
-                                            </label>
-                                            <input 
-                                                type="text" 
-                                                name="card_holder"
-                                                id="cardholderName"
-                                                placeholder="As shown on card"
-                                                class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300"
-                                            >
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Cardholder Name *</label>
+                                            <input type="text" name="card_holder" id="cardholderName" placeholder="As shown on card" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors duration-300">
                                         </div>
-
                                         <div class="flex items-center">
                                             <input type="checkbox" name="save_card" id="saveCard" class="text-primary focus:ring-primary">
-                                            <label for="saveCard" class="ml-2 text-sm text-gray-600">
-                                                Save this card for future purchases
-                                            </label>
+                                            <label for="saveCard" class="ml-2 text-sm text-gray-600">Save this card for future purchases</label>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Cash on Delivery -->
                                 <label class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="hideCreditCardForm()">
                                     <input type="radio" name="payment_method" value="cod" class="text-primary focus:ring-primary" checked>
                                     <div class="ml-2.5 flex items-center gap-2.5 flex-1 min-w-0">
@@ -241,32 +274,17 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-500 mb-1">Email Address *</label>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        id="email"
-                                        required
-                                        value="{{ Auth::user()->email }}"
-                                        class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors"
-                                    >
+                                    <input type="email" name="email" id="email" required value="{{ Auth::user()->email }}" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-500 mb-1">Phone Number *</label>
                                     @php
                                         $defaultAddress = $addresses->count() > 0 ? ($addresses->where('is_default', 1)->first() ?? $addresses->first()) : null;
                                     @endphp
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        id="phone"
-                                        required
-                                        value="{{ $defaultAddress->phone ?? '' }}"
-                                        class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors"
-                                    >
+                                    <input type="tel" name="phone" id="phone" required value="{{ $defaultAddress->phone ?? '' }}" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors">
                                 </div>
                             </div>
 
-                            <!-- Billing same-as-shipping (kept for the JS toggle; billing form appears only if unchecked) -->
                             <div class="flex items-center mt-3">
                                 <input type="checkbox" id="sameAsShipping" class="text-primary focus:ring-primary rounded" checked>
                                 <label for="sameAsShipping" class="ml-2 text-xs text-gray-500">
@@ -275,17 +293,10 @@
                             </div>
                             <div id="billing-address-section" class="hidden"></div>
 
-                            <!-- Order notes (compact) -->
-                            <textarea
-                                name="order_notes"
-                                id="orderNotes"
-                                rows="2"
-                                class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors mt-3"
-                                placeholder="Order notes (optional) — any special instructions..."
-                            ></textarea>
+                            <textarea name="order_notes" id="orderNotes" rows="2" class="w-full border border-pink-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300 transition-colors mt-3" placeholder="Order notes (optional) — any special instructions..."></textarea>
                         </div>
 
-                        <!-- Terms & Conditions -->
+                        <!-- Terms -->
                         <div class="mb-5">
                             <div class="flex items-start">
                                 <input type="checkbox" id="terms" name="terms" required class="text-primary focus:ring-primary mt-0.5 rounded">
@@ -295,7 +306,6 @@
                             </div>
                         </div>
 
-                        <!-- Form Actions -->
                         <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-3 pt-4 border-t border-pink-50">
                             <a href="/cart" class="text-primary hover:text-pink-600 text-sm font-semibold transition-colors duration-300 flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto py-2">
                                 <i class="fas fa-arrow-left text-xs"></i>
@@ -315,7 +325,6 @@
                         <div class="absolute top-0 left-0 w-full h-[3px]" style="background: linear-gradient(to right, #FF7DA0, #FFC275);"></div>
                         <h2 class="text-base sm:text-lg font-bold text-gray-800 mb-3">Order Summary</h2>
 
-                        <!-- Order Items (compact rows) -->
                         <div class="space-y-2.5 mb-4 max-h-64 overflow-y-auto pr-1">
                             @if($cartItems->count() > 0)
                                 @foreach($cartItems as $item)
@@ -343,7 +352,6 @@
                             @endif
                         </div>
 
-                        <!-- Summary Details -->
                         <div class="space-y-2 mb-3 text-sm">
                             <div class="flex justify-between">
                                 <span class="text-gray-500">Subtotal</span>
@@ -369,7 +377,6 @@
                             </div>
                         </div>
 
-                        <!-- Security + support strip (compact) -->
                         <div class="flex items-center justify-center gap-3 text-gray-400 text-[11px] pt-2 border-t border-pink-50 flex-wrap">
                             <span><i class="fas fa-lock mr-1"></i>SSL Secure</span>
                             <span><i class="fas fa-undo mr-1"></i>Easy Returns</span>
@@ -381,10 +388,8 @@
         </div>
     </section>
 
-    <!-- Footer -->
     <x-footer />
 
-    <!-- Success Modal -->
     <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center">
             <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -415,113 +420,349 @@
 
     <script src="{{ asset('js/search.js') }}?v={{ @filemtime(public_path('js/search.js')) ?: 1 }}"></script>
     <script>
-        // Form submission
+        const CK_CSRF = '{{ csrf_token() }}';
+
+        /* ============================================================
+           LOCATION SELECTOR (same logic as addresses page, prefixed for checkout)
+           ============================================================ */
+        const CKLocationState = {
+            level: 'province',
+            province: null,
+            district: null,
+            city: null,
+            provinces: [],
+            districts: [],
+            cities: [],
+            search: '',
+            isOpen: false,
+            isLoading: false,
+        };
+
+        async function ckSafeFetch(url, options = {}) {
+            try {
+                const res = await fetch(url, options);
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('application/json')) return null;
+                return await res.json();
+            } catch (err) {
+                console.warn('ckSafeFetch failed:', url, err);
+                return null;
+            }
+        }
+
+        function initCheckoutLocationSelector() {
+            const trigger = document.getElementById('checkout-location-display');
+            const dropdown = document.getElementById('checkout-location-dropdown');
+            const searchInput = document.getElementById('checkout-location-search');
+            const closeBtn = document.getElementById('checkout-location-close-btn');
+            if (!trigger || !dropdown) return;
+
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (CKLocationState.isOpen) ckCloseLocationDropdown();
+                else ckOpenLocationDropdown();
+            });
+            dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+            searchInput.addEventListener('input', function () {
+                CKLocationState.search = this.value.toLowerCase().trim();
+                ckRenderLocationList();
+            });
+            closeBtn.addEventListener('click', ckCloseLocationDropdown);
+            document.addEventListener('click', function () {
+                if (CKLocationState.isOpen) ckCloseLocationDropdown();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && CKLocationState.isOpen) ckCloseLocationDropdown();
+            });
+        }
+
+        function ckOpenLocationDropdown() {
+            const dropdown = document.getElementById('checkout-location-dropdown');
+            CKLocationState.isOpen = true;
+            dropdown.classList.remove('hidden');
+            document.getElementById('checkout-location-search').value = '';
+            CKLocationState.search = '';
+
+            if (!CKLocationState.province) {
+                CKLocationState.level = 'province';
+                ckLoadProvinces();
+            } else if (!CKLocationState.district) {
+                CKLocationState.level = 'district';
+                ckLoadDistricts(CKLocationState.province.id);
+            } else if (!CKLocationState.city) {
+                CKLocationState.level = 'city';
+                ckLoadCities(CKLocationState.district.id);
+            } else {
+                CKLocationState.level = 'city';
+                ckRenderBreadcrumb();
+                ckRenderLocationList();
+            }
+            setTimeout(() => document.getElementById('checkout-location-search').focus(), 50);
+        }
+
+        function ckCloseLocationDropdown() {
+            CKLocationState.isOpen = false;
+            document.getElementById('checkout-location-dropdown').classList.add('hidden');
+        }
+
+        async function ckLoadProvinces() {
+            CKLocationState.isLoading = true;
+            ckRenderLocationList(true);
+            const data = await ckSafeFetch('/customer/address/provinces');
+            CKLocationState.provinces = (data && data.provinces) || [];
+            CKLocationState.isLoading = false;
+            ckRenderBreadcrumb();
+            ckRenderLocationList();
+        }
+
+        async function ckLoadDistricts(provinceId) {
+            CKLocationState.isLoading = true;
+            CKLocationState.districts = [];
+            ckRenderLocationList(true);
+            const data = await ckSafeFetch(`/customer/address/districts/${provinceId}`);
+            CKLocationState.districts = (data && data.districts) || [];
+            CKLocationState.isLoading = false;
+            ckRenderBreadcrumb();
+            ckRenderLocationList();
+        }
+
+        async function ckLoadCities(districtId) {
+            CKLocationState.isLoading = true;
+            CKLocationState.cities = [];
+            ckRenderLocationList(true);
+            const data = await ckSafeFetch(`/customer/address/cities/${districtId}`);
+            CKLocationState.cities = (data && data.cities) || [];
+            CKLocationState.isLoading = false;
+            ckRenderBreadcrumb();
+            ckRenderLocationList();
+        }
+
+        function ckRenderBreadcrumb() {
+            const bc = document.getElementById('checkout-location-breadcrumb');
+            bc.innerHTML = '';
+            if (!CKLocationState.province) {
+                bc.innerHTML = '<span class="text-xs text-gray-400">Pakistan</span>';
+                return;
+            }
+            const pk = document.createElement('span');
+            pk.className = 'ck-breadcrumb-chip';
+            pk.innerHTML = '<i class="fas fa-flag text-[10px]"></i> Pakistan';
+            bc.appendChild(pk);
+
+            const provChip = document.createElement('button');
+            provChip.type = 'button';
+            provChip.className = 'ck-breadcrumb-chip hover:bg-pink-100';
+            provChip.innerHTML = `${CKLocationState.province.name} <i class="fas fa-times text-[9px] opacity-60"></i>`;
+            provChip.onclick = () => {
+                CKLocationState.province = null;
+                CKLocationState.district = null;
+                CKLocationState.city = null;
+                CKLocationState.level = 'province';
+                ckUpdateHiddenFields();
+                ckUpdateDisplayText();
+                ckLoadProvinces();
+            };
+            bc.appendChild(provChip);
+
+            if (CKLocationState.district) {
+                const distChip = document.createElement('button');
+                distChip.type = 'button';
+                distChip.className = 'ck-breadcrumb-chip hover:bg-pink-100';
+                distChip.innerHTML = `${CKLocationState.district.name} <i class="fas fa-times text-[9px] opacity-60"></i>`;
+                distChip.onclick = () => {
+                    CKLocationState.district = null;
+                    CKLocationState.city = null;
+                    CKLocationState.level = 'district';
+                    ckUpdateHiddenFields();
+                    ckUpdateDisplayText();
+                    ckLoadDistricts(CKLocationState.province.id);
+                };
+                bc.appendChild(distChip);
+            }
+
+            if (CKLocationState.city) {
+                const cityChip = document.createElement('span');
+                cityChip.className = 'ck-breadcrumb-chip';
+                cityChip.textContent = CKLocationState.city.name;
+                bc.appendChild(cityChip);
+            }
+        }
+
+        function ckRenderLocationList(loading = false) {
+            const list = document.getElementById('checkout-location-list');
+            list.innerHTML = '';
+
+            if (loading) {
+                list.innerHTML = `<div class="px-4 py-6 text-center text-sm text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i> Loading...</div>`;
+                return;
+            }
+
+            let items = [];
+            if (CKLocationState.level === 'province') items = CKLocationState.provinces;
+            else if (CKLocationState.level === 'district') items = CKLocationState.districts;
+            else items = CKLocationState.cities;
+
+            const q = CKLocationState.search;
+            if (q) items = items.filter(i => (i.name || '').toLowerCase().includes(q));
+
+            if (items.length === 0) {
+                list.innerHTML = `<div class="px-4 py-6 text-center text-sm text-gray-400"><i class="fas fa-search mr-2"></i> No results found</div>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ck-location-item w-full text-left px-4 py-2.5 text-sm text-gray-700 flex items-center justify-between';
+                btn.innerHTML = `<span>${item.name}</span><i class="fas fa-chevron-right text-[10px] text-gray-300"></i>`;
+                btn.onclick = () => ckHandleLocationSelect(item);
+                list.appendChild(btn);
+            });
+        }
+
+        function ckHandleLocationSelect(item) {
+            if (CKLocationState.level === 'province') {
+                CKLocationState.province = item;
+                CKLocationState.district = null;
+                CKLocationState.city = null;
+                CKLocationState.level = 'district';
+                ckUpdateHiddenFields();
+                ckUpdateDisplayText();
+                document.getElementById('checkout-location-search').value = '';
+                CKLocationState.search = '';
+                ckLoadDistricts(item.id);
+            } else if (CKLocationState.level === 'district') {
+                CKLocationState.district = item;
+                CKLocationState.city = null;
+                CKLocationState.level = 'city';
+                ckUpdateHiddenFields();
+                ckUpdateDisplayText();
+                document.getElementById('checkout-location-search').value = '';
+                CKLocationState.search = '';
+                ckLoadCities(item.id);
+            } else if (CKLocationState.level === 'city') {
+                CKLocationState.city = item;
+                ckUpdateHiddenFields();
+                ckUpdateDisplayText();
+                ckCloseLocationDropdown();
+            }
+        }
+
+        function ckUpdateHiddenFields() {
+            document.getElementById('checkout_province_id').value = CKLocationState.province ? CKLocationState.province.id : '';
+            document.getElementById('checkout_district_id').value = CKLocationState.district ? CKLocationState.district.id : '';
+            document.getElementById('checkout_city_id').value     = CKLocationState.city ? CKLocationState.city.id : '';
+            document.getElementById('checkout_location_display_hidden').value = document.getElementById('checkout-location-display').value || '';
+        }
+
+        function ckUpdateDisplayText() {
+            const parts = [];
+            if (CKLocationState.city) parts.push(CKLocationState.city.name);
+            if (CKLocationState.district) parts.push(CKLocationState.district.name);
+            if (CKLocationState.province) parts.push(CKLocationState.province.name);
+            parts.push('Pakistan');
+            const text = parts.join(', ');
+            document.getElementById('checkout-location-display').value = text;
+            document.getElementById('checkout_location_display_hidden').value = text;
+        }
+
+        function ckResetLocationSelector() {
+            CKLocationState.level = 'province';
+            CKLocationState.province = null;
+            CKLocationState.district = null;
+            CKLocationState.city = null;
+            CKLocationState.provinces = [];
+            CKLocationState.districts = [];
+            CKLocationState.cities = [];
+            CKLocationState.search = '';
+            document.getElementById('checkout-location-display').value = '';
+            document.getElementById('checkout-location-search').value = '';
+            document.getElementById('checkout-location-list').innerHTML = '';
+            document.getElementById('checkout-location-breadcrumb').innerHTML = '';
+            ckUpdateHiddenFields();
+            ckCloseLocationDropdown();
+        }
+
+        /* ============================================================
+           EXISTING CHECKOUT JS
+           ============================================================ */
         document.getElementById('checkout-form').addEventListener('submit', function(e) {
             e.preventDefault();
-            
-            // Basic validation
+
             const requiredFields = ['email', 'phone'];
             let isValid = true;
-            
+
             requiredFields.forEach(field => {
                 const input = document.getElementById(field);
                 if (!input.value.trim()) {
                     isValid = false;
                     input.classList.add('border-red-500');
-                    input.addEventListener('input', function() {
-                        this.classList.remove('border-red-500');
-                    });
+                    input.addEventListener('input', function() { this.classList.remove('border-red-500'); });
                 }
             });
-            
-            // Check if address is selected
-            const addressSelected = document.querySelector('input[name="address_id"]:checked');
-            // if (!addressSelected || addressSelected.value === 'new') {
-            //     isValid = false;
-            //     showMessage('Please select or add a delivery address', 'error');
-            //     return;
-            // }
-            
-            // Terms & Conditions validation
+
             if (!document.getElementById('terms').checked) {
                 isValid = false;
                 showMessage('Please agree to the Terms & Conditions', 'error');
                 return;
             }
-            
-            // Credit card validation if selected
+
             const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
             if (paymentMethod === 'credit_card') {
                 const cardNumber = document.getElementById('cardNumber').value;
                 const expiryDate = document.getElementById('expiryDate').value;
                 const cvv = document.getElementById('cvv').value;
                 const cardholderName = document.getElementById('cardholderName').value;
-                
+
                 if (!cardNumber || !expiryDate || !cvv || !cardholderName) {
                     showMessage('Please fill in all credit card details', 'error');
                     return;
                 }
-                
-                // Validate card number (basic validation)
                 const cleanedCardNumber = cardNumber.replace(/\s/g, '');
                 if (!/^\d{16}$/.test(cleanedCardNumber)) {
                     showMessage('Please enter a valid 16-digit card number', 'error');
                     return;
                 }
-                
-                // Validate expiry date
                 const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
                 if (!expiryRegex.test(expiryDate)) {
                     showMessage('Please enter a valid expiry date (MM/YY)', 'error');
                     return;
                 }
-                
-                // Validate CVV
                 if (!/^\d{3,4}$/.test(cvv)) {
                     showMessage('Please enter a valid CVV (3 or 4 digits)', 'error');
                     return;
                 }
             }
-            
+
             if (!isValid) {
                 showMessage('Please fill in all required fields', 'error');
                 return;
             }
-            
-            // Email validation
+
             const email = document.getElementById('email').value;
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(email)) {
                 showMessage('Please enter a valid email address', 'error');
                 return;
             }
-            
-            // Show loading state
+
             const submitButton = this.querySelector('button[type="submit"]');
             const originalText = submitButton.innerHTML;
             submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Processing Payment...</span>';
             submitButton.disabled = true;
-            
-            // Submit form via AJAX
+
             const formData = new FormData(this);
-            
             if (location.href.toLowerCase().includes('buy')) {
                 formData.append('single_buy', 1);
             }
             fetch(this.action, {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json'
-                },
+                headers: { 'X-CSRF-TOKEN': CK_CSRF, 'Accept': 'application/json' },
                 body: formData
             })
             .then(response => response.json())
             .then(data => {
-                if (data.login_required && data.redirect) {
-                    window.location.href = data.redirect;
-                    return;
-                }
+                if (data.login_required && data.redirect) { window.location.href = data.redirect; return; }
                 if (data.whatsapp_mode && data.whatsapp_url) {
                     showMessage(data.message || 'Please complete your order on WhatsApp.', 'error');
                     window.open(data.whatsapp_url, '_blank');
@@ -530,7 +771,6 @@
                     return;
                 }
                 if (data.success) {
-                    // Show the REAL order number returned by the server
                     if (data.order_id) {
                         const el = document.getElementById('successOrderNumber');
                         if (el) el.textContent = 'ORD-' + String(data.order_id).padStart(6, '0');
@@ -550,41 +790,32 @@
             });
         });
 
-        // Save new address via AJAX
+        // Save new address
         document.getElementById('save-new-address').addEventListener('click', function() {
             const formData = new FormData();
             const addressSection = document.getElementById('new-address-section');
-            
-            // Collect form data
             const inputs = addressSection.querySelectorAll('input, select, textarea');
             inputs.forEach(input => {
-                formData.append(input.name, input.value);
+                if (input.name) formData.append(input.name, input.value);
             });
-            
-            // Add user_id
             formData.append('user_id', '{{ Auth::id() }}');
-            
-            
-            // Show loading
+
+            // Make sure location_display is fresh
+            formData.set('location_display', document.getElementById('checkout-location-display').value || '');
+
             const button = this;
             const originalText = button.innerHTML;
             button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
             button.disabled = true;
-            
 
-            
             fetch('/customer/address/save', {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json'
-                },
+                headers: { 'X-CSRF-TOKEN': CK_CSRF, 'Accept': 'application/json' },
                 body: formData
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Reload page to show new address
                     window.location.reload();
                 } else {
                     showMessage(data.message || 'Failed to save address', 'error');
@@ -600,78 +831,52 @@
             });
         });
 
-        // Close success modal
         function closeSuccessModal() {
             document.getElementById('successModal').classList.add('hidden');
             window.location.href = '{{ route("home") }}';
         }
 
-        // Function to show message
         function showMessage(message, type) {
             const messageEl = document.createElement('div');
             messageEl.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transform transition-transform duration-300 ${
                 type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
             }`;
-            messageEl.innerHTML = `
-                <div class="flex items-center space-x-2">
-                    <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'}"></i>
-                    <span>${message}</span>
-                </div>
-            `;
-            
+            messageEl.innerHTML = `<div class="flex items-center space-x-2"><i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'}"></i><span>${message}</span></div>`;
             document.body.appendChild(messageEl);
-            
             setTimeout(() => {
                 messageEl.style.transform = 'translateX(100%)';
-                setTimeout(() => {
-                    document.body.removeChild(messageEl);
-                }, 300);
+                setTimeout(() => { document.body.removeChild(messageEl); }, 300);
             }, 3000);
         }
 
-        // Auto-format phone number (Pakistan)
         document.getElementById('phone').addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
             if (value.startsWith('92')) {
-                // +92 3XX XXXXXXX
                 value = '+' + value.substring(0, 12);
                 if (value.length > 3) value = value.substring(0, 3) + ' ' + value.substring(3);
                 if (value.length > 7) value = value.substring(0, 7) + ' ' + value.substring(7);
             } else {
-                // Local 0XXX XXXXXXX (11 digits)
                 value = value.substring(0, 11);
                 if (value.length > 4) value = value.substring(0, 4) + ' ' + value.substring(4);
             }
             e.target.value = value;
         });
 
-        // Format card number
         document.getElementById('cardNumber').addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\D/g, '');
-            value = value.substring(0, 16);
+            let value = e.target.value.replace(/\D/g, '').substring(0, 16);
             let formatted = '';
-            for (let i = 0; i < value.length; i += 4) {
-                formatted += value.substring(i, i + 4) + ' ';
-            }
+            for (let i = 0; i < value.length; i += 4) formatted += value.substring(i, i + 4) + ' ';
             e.target.value = formatted.trim();
         });
 
-        // Format expiry date
         document.getElementById('expiryDate').addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\D/g, '');
-            value = value.substring(0, 4);
-            if (value.length >= 2) {
-                e.target.value = value.substring(0, 2) + '/' + value.substring(2);
-            } else {
-                e.target.value = value;
-            }
+            let value = e.target.value.replace(/\D/g, '').substring(0, 4);
+            e.target.value = value.length >= 2 ? value.substring(0, 2) + '/' + value.substring(2) : value;
         });
 
-        // Toggle CVV visibility
         function toggleCVV() {
             const cvvInput = document.getElementById('cvv');
             const toggleButton = cvvInput.nextElementSibling;
-            
             if (cvvInput.type === 'password') {
                 cvvInput.type = 'text';
                 toggleButton.innerHTML = '<i class="fas fa-eye-slash"></i>';
@@ -681,55 +886,34 @@
             }
         }
 
-        // Show credit card form
-        function showCreditCardForm() {
-            document.getElementById('credit-card-form').classList.remove('hidden');
-        }
+        function showCreditCardForm() { document.getElementById('credit-card-form').classList.remove('hidden'); }
+        function hideCreditCardForm() { document.getElementById('credit-card-form').classList.add('hidden'); }
 
-        // Hide credit card form
-        function hideCreditCardForm() {
-            document.getElementById('credit-card-form').classList.add('hidden');
-        }
-
-        // Show new address section
         function showNewAddressSection() {
             document.getElementById('new-address-section').classList.remove('hidden');
-            // Uncheck other address radios
             document.querySelectorAll('input[name="address_id"]').forEach(radio => {
-                if (radio.value !== 'new') {
-                    radio.checked = false;
-                }
+                if (radio.value !== 'new') radio.checked = false;
             });
         }
 
-        // Cancel new address
         function cancelNewAddress() {
             document.getElementById('new-address-section').classList.add('hidden');
-            // Check first address
+            ckResetLocationSelector();
             const firstAddress = document.querySelector('input[name="address_id"]:not([value="new"])');
-            if (firstAddress) {
-                firstAddress.checked = true;
-            }
+            if (firstAddress) firstAddress.checked = true;
         }
 
-        // Billing address toggle
         document.getElementById('sameAsShipping').addEventListener('change', function() {
             const billingSection = document.getElementById('billing-address-section');
-            if (!this.checked) {
-                billingSection.classList.remove('hidden');
-            } else {
-                billingSection.classList.add('hidden');
-            }
+            if (!this.checked) billingSection.classList.remove('hidden');
+            else billingSection.classList.add('hidden');
         });
 
-        // Cart/address/total state here is rendered server-side. If the
-        // browser restores this page from its back-forward cache (e.g. the
-        // user places an order, or edits the cart, then presses Back) the
-        // summary can go stale. Force a fresh load in that one case.
-        window.addEventListener('pageshow', function (e) {
-            if (e.persisted) {
-                location.reload();
-            }
+        window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', function () {
+            initCheckoutLocationSelector();
         });
     </script>
 </body>
