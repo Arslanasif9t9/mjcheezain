@@ -40,6 +40,33 @@
     .hero-fade-up-1 { animation-delay: .15s; }
     .hero-fade-up-2 { animation-delay: .3s; }
     .hero-fade-up-3 { animation-delay: .45s; }
+
+    /* Slow reveal + subtle zoom-out for the hero background image */
+    @keyframes hero-image-reveal {
+        from {
+            opacity: 0;
+            transform: scale(1.08);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    .hero-image-reveal {
+        animation: hero-image-reveal 1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        transform-origin: center center;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-image-reveal {
+            animation: none;
+            opacity: 1;
+            transform: none;
+        }
+    }
 </style>
 
 <div id="video-hero" class="relative w-full min-h-[85vh] sm:min-h-screen flex items-center justify-center overflow-hidden">
@@ -58,7 +85,7 @@
             <!-- Mobile default → Phone image -->
             <img src="{{ asset('img/hero-2-phone.jpeg') }}"
                 alt=""
-                class="w-full h-full object-cover block">
+                class="hero-image-reveal w-full h-full object-cover block">
         </picture>
     </div>
 

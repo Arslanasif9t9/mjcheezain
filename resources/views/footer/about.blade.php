@@ -1,6 +1,6 @@
 @extends('layouts.structure')
 @section('title', 'About Us | MJCheezain — Pakistan\'s Multi-Vendor Marketplace')
-@section('meta_description', 'Learn about MJCheezain, a growing multi-vendor marketplace in Pakistan built around MJ Fragrance & Scents, with plans to launch fully on 6 September 2026.')
+@section('meta_description', 'Learn about MJCheezain, a growing multi-vendor marketplace in Pakistan built around MJ whiting cream & Scents, with plans to launch fully on 6 September 2026.')
 @section('structured_data')
 <script type="application/ld+json">
 {!! json_encode([
@@ -47,27 +47,25 @@
                             <div class="brand-divider brand-divider-left"></div>
                         </div>
                         <p class="text-base leading-relaxed text-gray-700">
-                            MJ CHEEZAIN has been operating since <strong class="text-gray-900">1 August 2025</strong>, dedicating over a year to developing, improving, and refining our marketplace system. Our official multi-vendor marketplace will launch on <strong class="text-gray-900">6 September 2026</strong> with a complete and professionally developed system.
+                            MJ CHEEZAIN has been operating since <strong class="text-gray-900">1 August 2024</strong>, dedicating over a year to developing, improving, and refining our marketplace system. Our official multi-vendor marketplace will launch on <strong class="text-gray-900">6 September 2026</strong> with a complete and professionally developed system.
                         </p>
                         <p class="text-base leading-relaxed text-gray-700">
                             Customers can search for any product they want, or simply ask <strong class="text-gray-900">MJ GUIDER</strong> for assistance, and it will help find products according to their needs and situation. Customers can also ask questions about the MJ CHEEZAIN marketplace and its features for a more convenient shopping experience.
                         </p>
                         <p class="text-base leading-relaxed text-gray-700">
-                            Our main brand focus is <strong class="text-gray-900">MJ Fragrance &amp; Scents</strong> &mdash; discover your fragrance, buy, experience, and enjoy.
+                            Our main brand focus is <strong class="text-gray-900">MJ whiting cream &amp; Scents</strong> &mdash; discover your whiting cream, buy, experience, and enjoy.
                         </p>
                     </div>
 
                     <!-- RIGHT COLUMN: Visual Placeholder -->
+                    <!-- RIGHT COLUMN: Visual -->
                     <div class="lg:sticky lg:top-24">
-                        <div class="relative w-full h-56 sm:h-72 lg:h-80 rounded-xl shadow-md border border-gray-100 bg-gradient-to-br from-[#FFF3F0] to-[#FFF9EF] flex items-center justify-center p-6 card-hover-glow">
-                            <div class="flex flex-col items-center text-center">
-                                <span class="w-14 h-14 mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
-                                    <i data-lucide="car" class="w-7 h-7 text-white stroke-[1.5]"></i>
-                                </span>
-                                <span class="text-base sm:text-lg font-semibold text-gray-600">
-                                    Auto parts and e-commerce visuals
-                                </span>
-                            </div>
+                        <div class="relative w-full h-56 sm:h-72 lg:h-80 rounded-xl shadow-md overflow-hidden card-hover-glow">
+                            <img src="{{ asset('img/cosmetics-comming.jpeg') }}"
+                                alt="Our Journey"
+                                class="w-full h-full object-cover"
+                                loading="lazy">
+                            <div class="absolute inset-0 border-4 border-white rounded-xl pointer-events-none"></div>
                         </div>
                     </div>
 
@@ -80,17 +78,13 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
                     <!-- LEFT COLUMN (Order 1 on desktop): Image -->
+                    <!-- LEFT COLUMN: Visual -->
                     <div class="order-2 lg:order-1 lg:sticky lg:top-24">
                         <div class="relative w-full h-64 sm:h-80 lg:h-96 rounded-xl shadow-lg overflow-hidden card-hover-glow">
-                            <!-- Placeholder Image (Unsplash photo with a lifestyle/e-commerce theme) -->
-                            <img
-                                src="https://images.unsplash.com/photo-1549490382-b13c19e5d429?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxfDB8MXxyYW5kb218MHx8ZWNvbW1lcmNlLHdvbWFuLGxpZmVzdHlsZXx8fHx8fDE2NzM0MTI3NTg&ixlib=rb-4.0.3&q=80&w=1080"
-                                alt="Woman viewing e-commerce site on tablet surrounded by plants, symbolizing expansion into lifestyle."
+                            <img src="{{ asset('img/perfume-bg.jpg') }}"
+                                alt="MJ whiting cream & Scents"
                                 class="w-full h-full object-cover"
-                                loading="lazy"
-                                onerror="this.onerror=null;this.src='https://placehold.co/1080x960/FFF3F0/FF7DA0?text=Lifestyle+Image+Placeholder'"
-                            >
-                            <!-- Subtle border to lift it off the background -->
+                                loading="lazy">
                             <div class="absolute inset-0 border-4 border-white rounded-xl pointer-events-none"></div>
                         </div>
                     </div>
@@ -99,18 +93,18 @@
                     <div class="order-1 lg:order-2 space-y-6">
                         <div>
                             <h2 class="PFDI text-3xl sm:text-5xl font-display font-medium leading-tight tracking-wide text-gray-900">
-                                Our Core &mdash; MJ Fragrance &amp; Scents
+                                Our Core &mdash; MJ whiting cream &amp; Scents
                             </h2>
                             <div class="brand-divider brand-divider-left"></div>
                         </div>
                         <p class="text-base leading-relaxed text-gray-700">
-                            At the heart of MJ CHEEZAIN is <strong class="text-gray-900">MJ Fragrance &amp; Scents</strong>, our core brand and a key part of our international identity.
+                            At the heart of MJ CHEEZAIN is <strong class="text-gray-900">MJ whiting cream &amp; Scents</strong>, our core brand and a key part of our international identity.
                         </p>
                         <p class="text-base leading-relaxed text-gray-700">
-                            We aim to build a fragrance brand that represents Pakistan on the global stage, bringing premium scents and a distinctive experience to customers worldwide.
+                            We aim to build a whiting cream brand that represents Pakistan on the global stage, bringing premium scents and a distinctive experience to customers worldwide.
                         </p>
                         <p class="text-base leading-relaxed text-gray-700">
-                            And with your support, we aim to make MJ CHEEZAIN <strong class="text-gray-900">a new benchmark for multi-vendor e-commerce in Pakistan &mdash; and beyond.</strong> Buy. Experience. Enjoy the Fragrance.
+                            And with your support, we aim to make MJ CHEEZAIN <strong class="text-gray-900">a new benchmark for multi-vendor e-commerce in Pakistan &mdash; and beyond.</strong> Buy. Experience. Enjoy the whiting cream.
                         </p>
                     </div>
                 </div>
@@ -145,7 +139,7 @@
                         <span class="w-12 h-12 mb-3 rounded-full flex items-center justify-center" style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
                             <i data-lucide="sparkles" class="w-6 h-6 text-white stroke-[1.5]"></i>
                         </span>
-                        <span class="text-base sm:text-lg font-medium text-gray-700">Fragrance &amp; Scents</span>
+                        <span class="text-base sm:text-lg font-medium text-gray-700">whiting cream &amp; Scents</span>
                     </div>
 
                     <div class="p-6 sm:p-8 bg-white rounded-xl border border-gray-100 shadow-md card-hover-glow cursor-pointer flex flex-col items-center justify-center min-h-[140px] sm:min-h-[160px]">
@@ -231,7 +225,7 @@
                             Wide Selection
                         </h3>
                         <p class="text-sm text-gray-600 max-w-xs">
-                            From Fragrance &amp; Scents to everyday products, we are continuously adding more products.
+                            From whiting cream &amp; Scents to everyday products, we are continuously adding more products.
                         </p>
                     </div>
 

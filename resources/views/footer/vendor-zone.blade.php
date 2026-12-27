@@ -112,7 +112,7 @@
                             <p class="py-2">Joining MJCheezain as a seller is quick and simple. Click "Register as a Seller", fill out the required details, and start your online store today!</p>
                             @if($siteAccess['vendor_register'] ?? true)
                             <div class="mt-3 mb-4">
-                                <a href="#" class="btn-brand-gradient inline-flex items-center justify-center w-full sm:w-auto font-semibold py-2.5 px-6 rounded-full">
+                                <a href="/login-user?type=vendor-signup&page=vendor-zone" class="btn-brand-gradient inline-flex items-center justify-center w-full sm:w-auto font-semibold py-2.5 px-6 rounded-full">
                                     Register as Seller
                                 </a>
                             </div>
@@ -130,7 +130,7 @@
                             <ul class="py-2 space-y-2">
                                 <li class="flex items-start">
                                     <span class="text-pink-500 mr-2 mt-1">✓</span>
-                                    <span>Zero listing fee for first 5 products</span>
+                                    <span>Zero listing fee for first 10 products</span>
                                 </li>
                                 <li class="flex items-start">
                                     <span class="text-pink-500 mr-2 mt-1">✓</span>
@@ -155,17 +155,19 @@
                             <span class="plus-icon text-xl text-pink-500 transition-transform duration-300 transform shrink-0">+</span>
                         </button>
                         <div class="accordion-content px-4 sm:px-5 bg-gray-50 text-gray-600">
-                            <p class="py-2">Our seller verification process is designed to be quick and efficient. In most cases, accounts are verified within 24-48 hours after submitting all required documentation.</p>
+                            <p class="py-2">Our seller verification process is designed to be quick and efficient. In most cases, accounts are verified within 05-24 hours after submitting all required documentation.</p>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- Section 2: Vendor Dashboard -->
+            <!-- Section 2: Vendor Dashboard -->
             <section id="dashboard-section" class="faq-section mb-10 hidden">
                 <h2 class="PFDI text-2xl md:text-3xl text-gray-900 inline-block">Vendor Dashboard</h2>
                 <div class="brand-divider brand-divider-left mb-6"></div>
                 <div id="dashboard-faq" class="space-y-3 md:space-y-4">
+
                     <!-- FAQ Item 4 -->
                     <div class="bg-white rounded-xl border border-gray-100 shadow-md overflow-hidden">
                         <button class="accordion-header flex justify-between items-center gap-3 w-full px-4 sm:px-5 py-4 text-left font-medium text-gray-800 hover:text-pink-600 transition duration-150" onclick="toggleAccordion(this)">
@@ -176,7 +178,7 @@
                             <p class="py-2">Once your seller account is approved, you can log in to your Vendor Dashboard using your email and password. The login area is secure and accessible 24/7, giving you full control over your e-commerce operations.</p>
                             @if($siteAccess['vendor_login'] ?? true)
                             <div class="mt-3 mb-4">
-                                <a href="#" class="btn-brand-gradient inline-flex items-center justify-center w-full sm:w-auto font-semibold py-2.5 px-6 rounded-full">
+                                <a href="/login-user?type=vendor-login&page=vendor-zone" class="btn-brand-gradient inline-flex items-center justify-center w-full sm:w-auto font-semibold py-2.5 px-6 rounded-full">
                                     Vendor Login
                                 </a>
                             </div>
@@ -245,26 +247,102 @@
                             </ul>
                         </div>
                     </div>
+
+                    <!-- FAQ Item 7: Get Your Own Online Store -->
+                    <div class="bg-white rounded-xl border border-gray-100 shadow-md overflow-hidden">
+                        <button class="accordion-header flex justify-between items-center gap-3 w-full px-4 sm:px-5 py-4 text-left font-medium text-gray-800 hover:text-pink-600 transition duration-150" onclick="toggleAccordion(this)">
+                            <span>Get Your Own Online Store!</span>
+                            <span class="plus-icon text-xl text-pink-500 transition-transform duration-300 transform shrink-0">+</span>
+                        </button>
+                        <div class="accordion-content px-4 sm:px-5 bg-gray-50 text-gray-600">
+                            <div class="py-3 space-y-3">
+                                <p>
+                                    We provide you with your own website-style store where you can display and sell your products.
+                                </p>
+
+                                <div>
+                                    <p class="font-semibold text-gray-800 mb-2">What Do You Get?</p>
+                                    <ul class="space-y-2">
+                                        <li class="flex items-start">
+                                            <span class="text-pink-500 mr-2 mt-0.5">•</span>
+                                            <span>Your own online store page.</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-pink-500 mr-2 mt-0.5">•</span>
+                                            <span>A separate website link for your store.</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-pink-500 mr-2 mt-0.5">•</span>
+                                            <span>A direct <strong>Store</strong> button at the top of our website.</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-pink-500 mr-2 mt-0.5">•</span>
+                                            <span>Customers can visit your store directly by clicking the button.</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Highlighted Fee Box -->
+                                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white font-bold text-sm sm:text-base shadow-md"
+                                    style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
+                                    <span>Store Setup Fee: Only $5</span>
+                                </div>
+
+                                <p>
+                                    <strong class="text-gray-800">Good News!</strong> Uploading and listing your products on MJ CHEEZAIN is completely <strong class="text-green-600">FREE</strong>. You only pay <strong>$5</strong> if you want your own separate online store page.
+                                </p>
+
+                                <p class="font-semibold text-gray-800">
+                                    Grow your business with MJ CHEEZAIN!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </section>
 
+            <!-- Section 3: Commission Policy -->
             <!-- Section 3: Commission Policy -->
             <section id="commission-section" class="faq-section mb-10 hidden">
                 <h2 class="PFDI text-2xl md:text-3xl text-gray-900 inline-block">Commission Policy</h2>
                 <div class="brand-divider brand-divider-left mb-6"></div>
                 <div id="commission-faq" class="space-y-3 md:space-y-4">
+
                     <!-- FAQ Item 7 -->
                     <div class="bg-white rounded-xl border border-gray-100 shadow-md overflow-hidden">
                         <button class="accordion-header flex justify-between items-center gap-3 w-full px-4 sm:px-5 py-4 text-left font-medium text-gray-800 hover:text-pink-600 transition duration-150" onclick="toggleAccordion(this)">
-                            <span>What is MJCheezain's commission structure?</span>
+                            <span>What is MJCheezain's commission policy?</span>
                             <span class="plus-icon text-xl text-pink-500 transition-transform duration-300 transform shrink-0">+</span>
                         </button>
                         <div class="accordion-content px-4 sm:px-5 bg-gray-50 text-gray-600">
-                            <p class="py-2">To keep things transparent, MJCheezain uses a simple commission model. Commission is deducted automatically before payment transfer, and full statements are visible in your dashboard.</p>
+                            <div class="py-3 space-y-3">
+                                <p class="text-base font-semibold text-gray-800">
+                                    We are giving all vendors a special <strong class="text-pink-600">2-month FREE offer!</strong>
+                                </p>
 
-                            <div class="text-white p-5 rounded-xl text-center mt-3 mb-4 shadow-md" style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
-                                <p class="font-bold text-lg sm:text-xl">You keep 95% of the sale price</p>
-                                <p class="text-sm text-white/90">(excluding delivery charges)</p>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <span class="text-pink-500 mr-2 mt-1">•</span>
+                                        <span><strong class="text-gray-800">First 2 Months:</strong> 0% commission. You keep 100% of your sale price (excluding delivery charges).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-pink-500 mr-2 mt-1">•</span>
+                                        <span><strong class="text-gray-800">After 2 Months:</strong> Only 5% commission will be charged on each successful sale.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-pink-500 mr-2 mt-1">•</span>
+                                        <span><strong class="text-gray-800">You Keep:</strong> 95% of every sale after the free period.</span>
+                                    </li>
+                                </ul>
+
+                                <p>
+                                    All commission details and payment records will be available in your vendor dashboard.
+                                </p>
+
+                                <div class="text-white p-4 rounded-xl text-center mt-3 shadow-md" style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
+                                    <p class="font-bold text-base sm:text-lg m-0">🚀 Start selling with ZERO commission for 2 months!</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -280,11 +358,11 @@
                             <ul class="py-2 space-y-2">
                                 <li class="flex items-start">
                                     <span class="text-pink-500 mr-2 mt-1">•</span>
-                                    <span>First 5 products: ₹0 commission (free listings)</span>
+                                    <span>First 2 months: 0% commission (free selling period)</span>
                                 </li>
                                 <li class="flex items-start">
                                     <span class="text-pink-500 mr-2 mt-1">•</span>
-                                    <span>After that: A flat 5% commission on each sale</span>
+                                    <span>After 2 months: A flat 5% commission on each sale</span>
                                 </li>
                                 <li class="flex items-start">
                                     <span class="text-pink-500 mr-2 mt-1">•</span>
@@ -318,6 +396,7 @@
                             </ul>
                         </div>
                     </div>
+
                 </div>
             </section>
 
@@ -399,13 +478,9 @@
                             <p class="py-2">Our seller support team is available to help you with any questions about becoming a vendor or managing your store.</p>
 
                             <div class="flex flex-col sm:flex-row justify-start gap-3 sm:gap-4 mt-3 mb-4">
-                                <a href="mailto:sellers@mjcheezain.com" class="w-full sm:w-auto bg-white hover:bg-pink-50 text-pink-600 font-semibold py-2.5 px-6 rounded-full border border-pink-200 transition flex items-center justify-center">
+                                <a href="mailto:support@mjcheezain.com" class="w-full sm:w-auto bg-white hover:bg-pink-50 text-pink-600 font-semibold py-2.5 px-6 rounded-full border border-pink-200 transition flex items-center justify-center">
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                                     Email Seller Support
-                                </a>
-                                <a href="tel:03XX-XXXXXXX" class="btn-brand-gradient w-full sm:w-auto font-semibold py-2.5 px-6 rounded-full flex items-center justify-center">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                                    Call Vendor Helpline
                                 </a>
                             </div>
                         </div>

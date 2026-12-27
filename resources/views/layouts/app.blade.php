@@ -21,20 +21,15 @@
         @yield('title', 'MJCheezain — Your Online Marketplace for Quality Products in Pakistan')
     </title>
 
-    {{-- SEO meta tags, OG/Twitter cards, canonical, robots, and sitewide
-         Organization+WebSite JSON-LD. See resources/views/partials/seo-meta.blade.php
-         for the full list of @yield sections a page can override. --}}
     @include('partials.seo-meta')
 
     <!-- CSS Links -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    {{-- Tailwind: one prebuilt stylesheet (was the Play CDN, which compiled
-         Tailwind in the browser on every page load). --}}
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) ?: 1 }}">
 
-    <!-- Google Fonts: one request, only the weights actually used -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -42,15 +37,11 @@
     <!-- Material Icons -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0">
 
-    <!-- Custom CSS (cache-busted by file modification time so live users
-         always get the latest styles after a deploy) -->
     <link rel="stylesheet" href="{{ asset('css/d-mode.css') }}?v={{ @filemtime(public_path('css/d-mode.css')) ?: 1 }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ @filemtime(public_path('css/style.css')) ?: 1 }}">
 
     <style>
         html { -webkit-text-size-adjust: 100%; }
-        /* overflow-x: clip (not hidden) — hidden creates a scroll container on
-           body which silently breaks position:sticky on the header */
         html, body { overflow-x: clip; max-width: 100vw; }
         body { -webkit-tap-highlight-color: transparent; }
         img, svg { max-width: 100%; }
@@ -65,30 +56,54 @@
         .header-front { background: url("{{ asset('img/front-header-bg.jpeg') }}"); background-position: center; background-size: cover; }
         .header-front .container { grid-template-columns: 1fr; }
         .header-front .container .text-left { justify-self: start; }
-        * {
-            font-family: "Poppins", sans-serif;
-        }
+        * { font-family: "Poppins", sans-serif; }
         .PFDI {
             font-family: "Playfair Display", serif;
             font-weight: 900;
             font-optical-sizing: auto;
             font-style: italic;
         }
-        /* Hide scrollbar for the horizontally-scrolling mobile filter-chip row,
-           while keeping it scrollable (this class was used but never defined). */
-        .scrollbar-none {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+
+        /* ===== Floating Scroll-to-Bottom Button (ALWAYS VISIBLE) ===== */
+        #scroll-to-bottom {
+            position: fixed;
+            top: 150px;          /* moved lower on mobile to clear search bar */
+            right: 16px;
+            z-index: 50;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);
+            box-shadow: 0 6px 18px rgba(255, 125, 160, 0.45);
+            cursor: pointer;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
-        .scrollbar-none::-webkit-scrollbar {
-            display: none;
+        #scroll-to-bottom:hover {
+            box-shadow: 0 8px 22px rgba(232, 93, 133, 0.55);
+            transform: translateY(-2px) scale(1.05);
+        }
+        #scroll-to-bottom:active { transform: scale(0.95); }
+        @media (min-width: 640px) {
+            #scroll-to-bottom {
+                top: 100px;
+                right: 24px;
+                width: 48px;
+                height: 48px;
+            }
         }
     </style>
-
-    
 </head>
 <body class="">
-    <!-- Display Session Messages -->
     @if ($errors->any())
         <div class="alert alert-danger mb-0 alert-dismissible fade show d-flex align-items-center" role="alert">
             <i class="fas fa-exclamation-triangle me-2"></i>
@@ -106,15 +121,8 @@
 
     <main id="main">
         @yield('content')
-        {{-- <script src="{{ asset('js/search_product.js') }}"></script> --}}
-        {{-- <x-Banner /> --}}
         <x-categories />
         <x-vendors />
-        {{-- @include('products.biggest-savings') --}}
-        {{-- Product rails come from the admin Categories page (the "HOME" switch),
-             not a hardcoded list — turning HOME on for a category now actually
-             makes its products appear here. A category with no approved products
-             hides its own section. --}}
         @foreach (\App\Support\CategoryCatalog::forHomeStocked() as $homeCat)
             @include('products.category', [
                 'category' => $homeCat->name,
@@ -123,40 +131,58 @@
             ])
         @endforeach
 
-        {{-- Home page: infinite scroll of ALL approved products (fresh shuffle per cycle) --}}
         @if (request()->routeIs('home'))
             <x-infinite-products-section title="Keep Exploring — All Products" />
         @endif
-
-        {{-- @include('products.category', ['category' => 'Car Tools & Maintenance', 'id' => 'car']) --}}
-        {{-- @include('products.category', ['category' => 'Mens Accessories', 'id' => 'cr']) --}}
     </main>
 
     <x-footer />
 
+    <!-- Floating Scroll-to-Bottom Button -->
+    <button id="scroll-to-bottom" aria-label="Scroll to bottom / footer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+    </button>
+
     <!-- Floating Back-to-Top Button -->
-    <button id="back-to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <button id="back-to-top" aria-label="Back to top">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
         </svg>
     </button>
+
     <script>
         (function() {
-            const btn = document.getElementById('back-to-top');
-            if (!btn) return;
-            window.addEventListener('scroll', function() {
-                if (window.scrollY > 500) {
-                    btn.classList.add('is-visible');
-                } else {
-                    btn.classList.remove('is-visible');
-                }
-            });
+            const topBtn = document.getElementById('back-to-top');
+            const bottomBtn = document.getElementById('scroll-to-bottom');
+
+            if (topBtn) {
+                topBtn.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            if (bottomBtn) {
+                bottomBtn.addEventListener('click', function() {
+                    if (window.infiniteScrollController && typeof window.infiniteScrollController.scrollToBottomWithPause === 'function') {
+                        window.infiniteScrollController.scrollToBottomWithPause();
+                    } else {
+                        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+                    }
+                });
+            }
+
+            function updateTopBtn() {
+                if (!topBtn) return;
+                if (window.scrollY > 500) topBtn.classList.add('is-visible');
+                else topBtn.classList.remove('is-visible');
+            }
+            window.addEventListener('scroll', updateTopBtn, { passive: true });
+            updateTopBtn();
         })();
     </script>
 
-    <!-- Login/Signup Modal -->
-
-    <!-- Scripts -->
     <script src="{{ asset('js/search.js') }}?v={{ @filemtime(public_path('js/search.js')) ?: 1 }}"></script>
     <script src="{{ asset('js/javascript.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
@@ -164,12 +190,8 @@
 
     <script>
         function userType(type, x) {
-            if (x == 'sign') {
-                document.getElementById('userTypeSign').value = type;
-            }
-            else if (x == 'log') {
-                document.getElementById('userTypeLog').value = type;
-            }
+            if (x == 'sign') document.getElementById('userTypeSign').value = type;
+            else if (x == 'log') document.getElementById('userTypeLog').value = type;
         }
     </script>
     <script src="{{ asset('js/product-card.js') }}?v={{ @filemtime(public_path('js/product-card.js')) ?: 1 }}"></script>

@@ -39,10 +39,6 @@
                                 <span class="font-medium">Shipping Fee</span>
                                 <span id="shippingFee" class="font-semibold">Rs. 0</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="font-medium">GST (17%)</span>
-                                <span id="gstAmount" class="font-semibold">Rs. 0</span>
-                            </div>
                         </div>
 
                         <div class="border-t border-gray-300 pt-4 mt-4">
@@ -86,12 +82,13 @@
 
     <script src="{{ asset('js/search.js') }}?v={{ @filemtime(public_path('js/search.js')) ?: 1 }}"></script>
     <script>
-        // Store cart state in memory for quick updates
+        // Store cart state in memory for quick updates (NO GST)
         let cartState = {
             items: [],
             totals: {
                 subtotal: 0,
                 shipping_fee: 0,
+                free_delivery: false,
                 total: 0
             }
         };
@@ -108,11 +105,12 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    console.log(cartState)
-                    cartState.items = data.items;
-                    cartState.totals = data.totals;
+                    cartState.items = data.items || [];
+
+                    // Always recalculate locally so server-side GST is ignored
+                    calculateTotalsFromState();
                     
-                    if (data.items.length > 0) {
+                    if (cartState.items.length > 0) {
                         renderCartItems();
                     } else {
                         showEmptyCart();
@@ -140,7 +138,10 @@
             let cartItemsHTML = '';
             
             cartState.items.forEach(item => {
-                const itemTotal = (item.price * item.quantity).toFixed(2);
+                const price = Number(item.price) || 0;
+                const quantity = Number(item.quantity) || 1;
+                const itemTotal = (price * quantity).toFixed(2);
+
                 cartItemsHTML += `
                     <div class="flex items-start border-b border-pink-100 pb-4 hover:bg-pink-50/40 p-2 rounded-xl transition duration-200 gap-3 sm:gap-5" data-cart-id="${item.id}">
                         <!-- Left: bigger image with quantity control BELOW it -->
@@ -152,15 +153,15 @@
                                 }
                             </div>
                             <div class="flex items-center bg-white border border-pink-200 rounded-full shadow-sm overflow-hidden">
-                                <button onclick="updateQuantityImmediately(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-pink-50 hover:text-umart-blue font-bold transition duration-200 quantity-decrease-${item.id} ${item.quantity <= 1 ? 'opacity-50 cursor-not-allowed' : ''}">&minus;</button>
-                                <span class="px-3 py-1 border-x border-pink-100 font-semibold text-sm quantity-display-${item.id}">${item.quantity}</span>
+                                <button onclick="updateQuantityImmediately(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-pink-50 hover:text-umart-blue font-bold transition duration-200 quantity-decrease-${item.id} ${quantity <= 1 ? 'opacity-50 cursor-not-allowed' : ''}">&minus;</button>
+                                <span class="px-3 py-1 border-x border-pink-100 font-semibold text-sm quantity-display-${item.id}">${quantity}</span>
                                 <button onclick="updateQuantityImmediately(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-pink-50 hover:text-umart-blue font-bold transition duration-200 quantity-increase-${item.id}">+</button>
                             </div>
                         </div>
                         <!-- Right: product details -->
                         <div class="flex-grow min-w-0">
                             <h2 class="text-base sm:text-lg font-semibold text-gray-800 hover:text-umart-blue transition duration-200 line-clamp-2">${item.product_name}</h2>
-                            <p class="text-sm text-gray-500 mt-1">Price: <span class="font-semibold text-gray-800">Rs. ${item.price}</span></p>
+                            <p class="text-sm text-gray-500 mt-1">Price: <span class="font-semibold text-gray-800">Rs. ${price}</span></p>
                             <div class="flex items-center mt-2">
                                 <div class="flex text-star-yellow text-sm">
                                     ${generateStarRating(item.rating || 4)}
@@ -185,54 +186,58 @@
             cartContainer.innerHTML = cartItemsHTML;
         }
 
-        // Function to update pricing summary from state
+        // Function to update pricing summary from state (Subtotal + Shipping = Total)
         function updatePricingSummary() {
             const subtotalElement = document.getElementById('subtotal');
             const shippingFeeElement = document.getElementById('shippingFee');
             const totalAmountElement = document.getElementById('totalAmount');
-            const gstElement = document.getElementById('gstAmount');
             const checkoutBtn = document.getElementById('checkoutBtn');
 
             if (cartState.items.length === 0) {
                 subtotalElement.textContent = 'Rs. 0';
                 shippingFeeElement.textContent = 'Rs. 0';
                 totalAmountElement.textContent = 'Rs. 0';
-                gstElement.textContent = 'Rs. 0';
                 checkoutBtn.disabled = true;
             } else {
-                subtotalElement.textContent = `Rs. ${cartState.totals.subtotal.toFixed(2)}`;
-                if (cartState.totals.free_delivery || cartState.totals.shipping_fee === 0) {
+                const subtotal = Number(cartState.totals.subtotal) || 0;
+                const shippingFee = Number(cartState.totals.shipping_fee) || 0;
+                const total = Number(cartState.totals.total) || (subtotal + shippingFee);
+
+                subtotalElement.textContent = `Rs. ${subtotal.toFixed(2)}`;
+
+                if (cartState.totals.free_delivery || shippingFee === 0) {
                     shippingFeeElement.textContent = 'Free Delivery';
                     shippingFeeElement.classList.add('text-green-600');
                 } else {
-                    shippingFeeElement.textContent = `Rs. ${Number(cartState.totals.shipping_fee).toFixed(2)}`;
+                    shippingFeeElement.textContent = `Rs. ${shippingFee.toFixed(2)}`;
                     shippingFeeElement.classList.remove('text-green-600');
                 }
-                gstElement.textContent = `Rs. ${Number(cartState.totals.gst || 0).toFixed(2)}`;
-                totalAmountElement.textContent = `Rs. ${cartState.totals.total.toFixed(2)}`;
+
+                totalAmountElement.textContent = `Rs. ${total.toFixed(2)}`;
                 checkoutBtn.disabled = false;
             }
         }
 
-        // Function to calculate totals from items
-        // Shipping rule (mirrors CartController::getCartItems() /
-        // CheckoutController::checkout()): flat Rs 300 per order, unless
-        // EVERY item in the cart is vendor-marked free_delivery, in which
-        // case the whole order ships free (Rs 0). Not prorated per item.
+        // Function to calculate totals from items (NO GST)
+        // Shipping rule: flat Rs 300 per order, unless EVERY item in the cart
+        // is vendor-marked free_delivery, in which case shipping is Rs 0.
         function calculateTotalsFromState() {
-            const subtotal = cartState.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const gst = Math.round(subtotal * {{ config('shop.gst_rate') }} * 100) / 100;
+            const subtotal = cartState.items.reduce((sum, item) => {
+                const price = Number(item.price) || 0;
+                const quantity = Number(item.quantity) || 1;
+                return sum + (price * quantity);
+            }, 0);
 
             const allFreeDelivery = cartState.items.length > 0 &&
                 cartState.items.every(item => !!item.free_delivery);
+
             const shippingFee = allFreeDelivery ? 0 : 300;
 
             cartState.totals = {
                 subtotal: subtotal,
-                gst: gst,
                 shipping_fee: shippingFee,
                 free_delivery: allFreeDelivery,
-                total: subtotal + gst + shippingFee
+                total: subtotal + shippingFee
             };
         }
 
@@ -264,6 +269,7 @@
                 </div>
             `;
             
+            cartState.totals = { subtotal: 0, shipping_fee: 0, free_delivery: false, total: 0 };
             updatePricingSummary();
         }
 
@@ -296,7 +302,7 @@
                 // Show notification
                 showNotification('Item removed from cart', 'success');
                 
-                // Update database in background (no need to wait)
+                // Update database in background
                 updateDatabaseInBackground(() => removeFromCartDB(cartId));
             }
         }
@@ -306,7 +312,8 @@
             const item = cartState.items.find(item => item.id == cartId);
             if (!item) return;
 
-            const newQuantity = item.quantity + change;
+            const currentQty = Number(item.quantity) || 1;
+            const newQuantity = currentQty + change;
             
             // Validate minimum quantity
             if (newQuantity < 1) {
@@ -314,7 +321,7 @@
                 return;
             }
             
-            // Validate maximum quantity (optional - you can set a limit)
+            // Validate maximum quantity
             if (newQuantity > 99) {
                 showNotification('Maximum quantity reached', 'error');
                 return;
@@ -330,7 +337,6 @@
             const itemTotal = document.querySelector(`.item-total-${cartId}`);
             
             if (quantityDisplay) {
-                // Add visual feedback
                 quantityDisplay.classList.add('scale-110', 'text-umart-blue');
                 setTimeout(() => {
                     quantityDisplay.classList.remove('scale-110', 'text-umart-blue');
@@ -338,7 +344,6 @@
                 
                 quantityDisplay.textContent = newQuantity;
                 
-                // Update disable state for decrease button
                 if (decreaseBtn) {
                     if (newQuantity <= 1) {
                         decreaseBtn.classList.add('opacity-50', 'cursor-not-allowed');
@@ -347,9 +352,8 @@
                     }
                 }
                 
-                // Update item total
                 if (itemTotal) {
-                    const newTotal = (item.price * newQuantity).toFixed(2);
+                    const newTotal = ((Number(item.price) || 0) * newQuantity).toFixed(2);
                     itemTotal.textContent = `Rs. ${newTotal}`;
                     itemTotal.classList.add('text-green-600');
                     setTimeout(() => {
@@ -357,16 +361,14 @@
                     }, 500);
                 }
                 
-                // Update pricing summary
                 updatePricingSummary();
                 
-                // Show notification for large changes
                 if (Math.abs(change) > 1) {
                     showNotification(`Quantity updated to ${newQuantity}`, 'success');
                 }
             }
             
-            // Update database in background (no need to wait)
+            // Update database in background
             updateDatabaseInBackground(() => updateQuantityInDB(cartId, newQuantity));
         }
 
@@ -376,11 +378,9 @@
                 return;
             }
 
-            // Clear local state immediately
             cartState.items = [];
             calculateTotalsFromState();
             
-            // Update UI immediately with animation
             const cartContainer = document.getElementById('cartContainer');
             cartContainer.style.opacity = '0.5';
             cartContainer.style.transform = 'scale(0.95)';
@@ -392,22 +392,18 @@
             }, 300);
             
             showNotification('Cart cleared successfully', 'success');
-            
-            // Update database in background
             updateDatabaseInBackground(() => clearCartInDB());
         });
 
-        // Background database operations (run without blocking UI)
+        // Background database operations
         async function updateDatabaseInBackground(operation) {
-            // Run operation in background
             setTimeout(async () => {
                 try {
                     await operation();
                 } catch (error) {
                     console.error('Background database update failed:', error);
-                    // Optional: Show error notification or retry logic
                 }
-            }, 100); // Small delay to ensure UI updates first
+            }, 100);
         }
 
         async function removeFromCartDB(cartId) {
@@ -453,13 +449,12 @@
             }
         }
 
-        // Checkout button handler — guests get the auth popup instead of the checkout page
+        // Checkout button handler
         const isLoggedIn = @json(auth()->check());
         const CART_WHATSAPP = @json($cartWaOn ? ($whatsappBuyNow['number'] ?? '') : '');
         const CUSTOMER_LOGIN_OPEN = @json($siteAccess['customer_login'] ?? true);
 
-        // Builds the WhatsApp order text from what the shopper is actually
-        // looking at, line by line.
+        // Builds the WhatsApp order text (NO GST)
         function buildWhatsappOrder() {
             const items = (cartState.items || []);
             const lines = items.map(i => {
@@ -467,32 +462,33 @@
                 const unit = Number(i.price) || 0;
                 return `- ${i.product_name} (x${qty}) — Rs. ${(unit * qty).toLocaleString()}`;
             });
+
             const sub = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 1), 0);
-            const gst = Math.round(sub * {{ config('shop.gst_rate') }} * 100) / 100;
+            const allFreeDelivery = items.length > 0 && items.every(i => !!i.free_delivery);
+            const shippingFee = allFreeDelivery ? 0 : 300;
+            const total = sub + shippingFee;
 
             return 'Hi! I want to order:\n\n'
                 + (lines.length ? lines.join('\n') : 'My cart items')
                 + `\n\nSubtotal: Rs. ${sub.toLocaleString()}`
-                + `\nGST (17%): Rs. ${gst.toLocaleString()}`
-                + `\nTotal: Rs. ${(sub + gst).toLocaleString()}`
+                + `\nShipping Fee: ${allFreeDelivery ? 'Free Delivery' : 'Rs. ' + shippingFee.toLocaleString()}`
+                + `\nTotal: Rs. ${total.toLocaleString()}`
                 + `\n\n${window.location.origin}/cart`;
         }
 
         document.getElementById('checkoutBtn').addEventListener('click', function() {
-            // WhatsApp mode comes FIRST — guests must be able to order too, and
-            // the cart already works without an account.
+            // WhatsApp mode comes FIRST
             if (CART_WHATSAPP) {
                 window.open('https://wa.me/' + CART_WHATSAPP + '?text=' + encodeURIComponent(buildWhatsappOrder()), '_blank');
                 return;
             }
 
             if (!isLoggedIn) {
-                // Sign-in switched off? Then there's no login page to send them to.
                 if (!CUSTOMER_LOGIN_OPEN) {
                     showNotification('Ordering is currently unavailable. Please contact us.', 'error');
                     return;
                 }
-                const loginUrl = '/login-user?type=customer-login&page=checkout';
+                const loginUrl = '/login-user?type=customer-login&page=%2Fcheckout';
                 if (typeof window.apOpen === 'function') {
                     window.apOpen(loginUrl);
                 } else {
@@ -500,22 +496,18 @@
                 }
                 return;
             }
-            // Sync any pending changes before checkout
+
             syncCartToDatabase().then(() => {
                 window.location.href = '/checkout';
             });
         });
 
-        // Sync cart state to database before leaving page
         async function syncCartToDatabase() {
-            // This ensures all background updates are complete
-            // You can add a loading indicator here if needed
-            return Promise.resolve(); // For now, just return resolved promise
+            return Promise.resolve();
         }
 
         // Notification function
         function showNotification(message, type) {
-            // Create notification element
             const notification = document.createElement('div');
             notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 ${
                 type === 'success' ? 'bg-green-500' : 'bg-red-500'
@@ -525,12 +517,10 @@
             
             document.body.appendChild(notification);
             
-            // Animate in
             setTimeout(() => {
                 notification.style.transform = 'translateX(0)';
             }, 10);
             
-            // Remove after 3 seconds
             setTimeout(() => {
                 notification.style.transform = 'translateX(100%)';
                 setTimeout(() => {
@@ -539,10 +529,8 @@
             }, 3000);
         }
 
-        // Prevent accidental page leave if there are pending updates
         window.addEventListener('beforeunload', function(e) {
-            // Optional: You can add logic here to warn user if there are unsaved changes
-            // For now, we're just syncing in background, so no warning needed
+            // Background sync handles updates
         });
     </script>
 @endsection

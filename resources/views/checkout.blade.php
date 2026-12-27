@@ -39,6 +39,133 @@
         }
         #checkout-location-list::-webkit-scrollbar { width: 6px; }
         #checkout-location-list::-webkit-scrollbar-thumb { background: #f3c3d2; border-radius: 10px; }
+
+        /* ===== COD Upsell — Floating Animated Scene ===== */
+        .cod-upsell-overlay {
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .cod-upsell-canvas {
+            transform: scale(0.86) translateY(24px);
+            opacity: 0;
+            transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+        }
+        .cod-upsell-overlay.is-open .cod-upsell-canvas {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Aura glow behind content */
+        .upsell-aura {
+            background: radial-gradient(closest-side,
+                rgba(255, 125, 160, 0.55) 0%,
+                rgba(255, 194, 117, 0.30) 45%,
+                rgba(255, 125, 160, 0) 78%);
+            filter: blur(18px);
+            animation: auraBreathe 3.6s ease-in-out infinite;
+        }
+        @keyframes auraBreathe {
+            0%, 100% { transform: scale(1); opacity: 0.75; }
+            50%      { transform: scale(1.08); opacity: 0.95; }
+        }
+
+        /* Floating glass chip base */
+        .glass-chip {
+            background: rgba(255,255,255,0.92);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.6) inset;
+            backdrop-filter: blur(8px);
+        }
+        .glass-chip-soft {
+            background: rgba(255,255,255,0.78);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.14), 0 0 0 1px rgba(255,255,255,0.5) inset;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Scene elements */
+        .truck-drive {
+            animation: truckDriveIn 0.85s cubic-bezier(0.22,1,0.36,1) forwards,
+                       truckBob 2.4s ease-in-out 0.85s infinite;
+            filter: drop-shadow(0 8px 10px rgba(0,0,0,0.35));
+        }
+        @keyframes truckDriveIn {
+            from { transform: translateX(-180%) }
+            to   { transform: translateX(0) }
+        }
+        @keyframes truckBob {
+            0%,100% { transform: translateX(0) translateY(0) }
+            50%     { transform: translateX(0) translateY(-5px) }
+        }
+
+        .parcel-float {
+            animation: parcelFloat 3.2s ease-in-out infinite;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+        }
+        @keyframes parcelFloat {
+            0%,100% { transform: translateY(0) rotate(-6deg) }
+            50%     { transform: translateY(-8px) rotate(6deg) }
+        }
+
+        .card-tilt {
+            animation: cardTilt 3.6s ease-in-out infinite;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+        }
+        @keyframes cardTilt {
+            0%,100% { transform: rotate(-12deg) translateY(0) }
+            50%     { transform: rotate(8deg) translateY(-6px) }
+        }
+
+        .coin-pop {
+            animation: coinPop 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+        }
+        @keyframes coinPop {
+            0%,100% { transform: scale(1) translateY(0) rotate(0) }
+            25%     { transform: scale(1.15) translateY(-6px) rotate(-12deg) }
+            75%     { transform: scale(0.95) translateY(3px) rotate(10deg) }
+        }
+
+        .sparkle {
+            animation: sparkleTwinkle 2.2s ease-in-out infinite;
+        }
+        @keyframes sparkleTwinkle {
+            0%,100% { opacity: 0.4; transform: scale(0.85) }
+            50%     { opacity: 1;   transform: scale(1.15) }
+        }
+
+        .cod-shake {
+            animation: codShake 3s ease-in-out infinite;
+        }
+        @keyframes codShake {
+            0%, 86%, 100% { transform: translateX(0) }
+            88%           { transform: translateX(-3px) }
+            90%           { transform: translateX(3px) }
+            92%           { transform: translateX(-2px) }
+            94%           { transform: translateX(2px) }
+            96%           { transform: translateX(0) }
+        }
+
+        .check-bounce {
+            display: inline-block;
+            animation: checkBounce 2s ease-in-out infinite;
+        }
+        @keyframes checkBounce {
+            0%,100% { transform: scale(1) }
+            50%     { transform: scale(1.25) }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 8px 22px rgba(255, 125, 160, 0.45), 0 0 0 0 rgba(255, 125, 160, 0.45); }
+            50%      { box-shadow: 0 10px 26px rgba(255, 125, 160, 0.55), 0 0 0 8px rgba(255, 125, 160, 0); }
+        }
+        .btn-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .truck-drive, .parcel-float, .card-tilt, .coin-pop, .sparkle,
+            .cod-shake, .check-bounce, .btn-pulse-glow, .upsell-aura { animation: none !important; }
+            .cod-upsell-canvas { transition: none !important; transform: none; opacity: 1; }
+        }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -69,7 +196,6 @@
                                 @if($addresses->count() > 0)
                                     @foreach($addresses as $index => $address)
                                         @php
-                                            // Location line: naya column prefer, warna purane city+state se fallback
                                             $locText = $address->location_display ?? '';
                                             if (!$locText) {
                                                 $parts = [];
@@ -78,7 +204,6 @@
                                                 $locText = implode(', ', $parts);
                                             }
 
-                                            // Build full address string safely
                                             $addrParts = [];
                                             if (!empty($address->address_line1)) $addrParts[] = $address->address_line1;
                                             if (!empty($address->address_line2)) $addrParts[] = $address->address_line2;
@@ -198,20 +323,25 @@
                                 Payment Method
                             </h2>
                             <div class="space-y-2">
-                                <label class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="showCreditCardForm()">
-                                    <input type="radio" name="payment_method" value="credit_card" class="text-primary focus:ring-primary">
+
+                                <!-- CREDIT / DEBIT CARD (DEFAULT SELECTED) -->
+                                <label id="credit-payment-label" class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="showCreditCardForm()">
+                                    <input type="radio" name="payment_method" value="credit_card" class="text-primary focus:ring-primary" checked>
                                     <div class="ml-2.5 flex items-center gap-2.5 flex-1 min-w-0">
-                                        <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                            <i class="fas fa-credit-card text-gray-600 text-sm"></i>
+                                        <div class="w-8 h-8 bg-green-100 rounded-lg items-center justify-center flex-shrink-0 flex">
+                                            <i class="fas fa-credit-card text-green-600 text-sm"></i>
                                         </div>
-                                        <div class="min-w-0">
-                                            <span class="font-semibold text-gray-800 text-sm">Credit/Debit Card</span>
-                                            <p class="text-xs text-gray-400 m-0 truncate">Visa, MasterCard, Amex</p>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="font-semibold text-gray-800 text-sm">Credit/Debit Card</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">0% Fee · Save Rs. 100</span>
+                                            </div>
+                                            <p class="text-xs text-gray-400 m-0 truncate">Visa, MasterCard, Amex — No extra charges</p>
                                         </div>
                                     </div>
                                 </label>
 
-                                <div id="credit-card-form" class="hidden p-4 border border-pink-100 rounded-xl bg-pink-50/30">
+                                <div id="credit-card-form" class="p-4 border border-pink-100 rounded-xl bg-pink-50/30">
                                     <div class="space-y-4">
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700 mb-2">Card Number *</label>
@@ -250,15 +380,19 @@
                                     </div>
                                 </div>
 
-                                <label class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="hideCreditCardForm()">
-                                    <input type="radio" name="payment_method" value="cod" class="text-primary focus:ring-primary" checked>
+                                <!-- CASH ON DELIVERY -->
+                                <label id="cod-payment-label" class="flex items-center p-3 border border-pink-100 rounded-xl cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-pink-50/40 transition-colors duration-200" onclick="handleCodIntent(event)">
+                                    <input type="radio" name="payment_method" value="cod" class="text-primary focus:ring-primary" onclick="handleCodIntent(event)">
                                     <div class="ml-2.5 flex items-center gap-2.5 flex-1 min-w-0">
-                                        <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                            <i class="fas fa-money-bill text-green-600 text-sm"></i>
+                                        <div class="w-8 h-8 bg-amber-100 rounded-lg items-center justify-center flex-shrink-0 flex">
+                                            <i class="fas fa-money-bill text-amber-600 text-sm"></i>
                                         </div>
-                                        <div class="min-w-0">
-                                            <span class="font-semibold text-gray-800 text-sm">Cash on Delivery</span>
-                                            <p class="text-xs text-gray-400 m-0 truncate">Pay when you receive your order</p>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="font-semibold text-gray-800 text-sm">Cash on Delivery</span>
+                                                <span id="codFeeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 transition-transform">+Rs. 100 Admin Fee</span>
+                                            </div>
+                                            <p class="text-xs text-gray-400 m-0 truncate">Pay when you receive — Rs. 100 extra fee</p>
                                         </div>
                                     </div>
                                 </label>
@@ -365,10 +499,10 @@
                                     <span class="text-gray-800 font-medium">Rs. {{ number_format($shipping, 2) }}</span>
                                 @endif
                             </div>
-                            <div class="flex justify-between">
+                            <!-- <div class="flex justify-between">
                                 <span class="text-gray-500">GST (17%)</span>
                                 <span class="text-gray-800 font-medium">Rs. {{ number_format($tax, 2) }}</span>
-                            </div>
+                            </div> -->
                             <div class="border-t border-pink-50 pt-2.5">
                                 <div class="flex justify-between text-base font-bold">
                                     <span class="text-gray-800">Total</span>
@@ -418,12 +552,106 @@
         </div>
     </div>
 
+    <!-- ================= COD UPSELL — FLOATING ANIMATED SCENE ================= -->
+    <div id="codUpsellOverlay" role="dialog" aria-modal="true" aria-label="Payment tip"
+         style="z-index: 9999;"
+         class="fixed inset-0 hidden items-center justify-center p-3 sm:p-4 cod-upsell-overlay">
+        <div class="absolute inset-0" onclick="closeCodUpsell(false)"></div>
+
+        <div class="relative z-10 w-full max-w-md mx-auto cod-upsell-canvas">
+
+            <!-- Floating decorative scene (behind content, no box) -->
+            <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+                <div class="upsell-aura absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] rounded-full"></div>
+
+                <!-- Delivery truck driving in from left -->
+                <div class="truck-drive absolute -top-10 left-0 text-5xl select-none">🚚</div>
+                <!-- Parcel floating top right -->
+                <div class="parcel-float absolute -top-8 right-2 text-4xl select-none">📦</div>
+                <!-- Card tilting -->
+                <div class="card-tilt absolute top-32 -left-4 text-3xl select-none">💳</div>
+                <!-- Coins popping -->
+                <div class="coin-pop absolute top-48 -right-4 text-3xl select-none" style="animation-delay:.2s">💰</div>
+                <div class="coin-pop absolute top-72 -left-3 text-2xl select-none" style="animation-delay:.6s">🪙</div>
+                <!-- Sparkles -->
+                <div class="sparkle absolute top-6 left-1/2 text-xl select-none" style="animation-delay:.1s">✨</div>
+                <div class="sparkle absolute top-24 right-1/4 text-base select-none" style="animation-delay:.5s">✨</div>
+                <div class="sparkle absolute bottom-24 left-1/4 text-base select-none" style="animation-delay:.9s">✨</div>
+            </div>
+
+            <!-- Floating content (no outer card background) -->
+            <div class="relative flex flex-col items-center text-center px-2 sm:px-1 py-3 sm:py-1">
+
+                <button type="button" onclick="closeCodUpsell(false)"
+                        class="absolute -top-10 right-0 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-pink-600 hover:bg-white flex items-center justify-center shadow-lg transition"
+                        aria-label="Close">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+
+                <!-- Badge -->
+                <span class="inline-flex items-center gap-1.5 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full text-xs font-bold text-white mb-4 sm:mb-3"
+                      style="background: linear-gradient(115deg, #FF7DA0, #FFC275); box-shadow: 0 6px 18px rgba(255,125,160,.45);">
+                    <span>🎉</span> Payment Tip
+                </span>
+
+                <!-- Heading -->
+                <h3 class="text-3xl sm:text-3xl font-extrabold text-white leading-tight drop-shadow-lg mb-2.5 sm:mb-1.5">
+                    Pay Online &amp; Save
+                    <span class="bg-clip-text text-transparent whitespace-nowrap"
+                          style="background-image: linear-gradient(115deg,#FFE0A3,#FFB067);">Rs. 100</span>
+                </h3>
+                <p class="text-sm sm:text-sm text-white/85 mb-5 sm:mb-4 max-w-xs">
+                    Cash on Delivery par Rs. 100 extra fee lagti hai.<br>Online payment bilkul free hai.
+                </p>
+
+                <!-- Comparison chips -->
+                <div class="flex items-stretch gap-3 sm:gap-2 w-full mb-4 sm:mb-3">
+                    <div class="glass-chip flex-1 rounded-2xl px-3.5 py-3.5 sm:px-3 sm:py-2.5 text-left border border-green-200">
+                        <div class="flex items-center gap-1.5 text-xs sm:text-[11px] font-bold text-green-700 uppercase tracking-wide">
+                            <span class="check-bounce">✅</span> Online
+                        </div>
+                        <div class="mt-1 sm:mt-0.5 text-xl sm:text-lg font-extrabold text-green-600 leading-none">Rs. 0</div>
+                        <div class="text-[11px] sm:text-[10px] text-green-700/80 mt-0.5">No extra fee · 😄</div>
+                    </div>
+                    <div class="glass-chip cod-shake flex-1 rounded-2xl px-3.5 py-3.5 sm:px-3 sm:py-2.5 text-left border border-amber-200">
+                        <div class="flex items-center gap-1.5 text-xs sm:text-[11px] font-bold text-amber-800 uppercase tracking-wide">
+                            <span>❌</span> COD
+                        </div>
+                        <div class="mt-1 sm:mt-0.5 text-xl sm:text-lg font-extrabold text-red-500 leading-none">Rs. 100</div>
+                        <div class="text-[11px] sm:text-[10px] text-amber-800/80 mt-0.5">Extra fee · 😟</div>
+                    </div>
+                </div>
+
+                <!-- Benefits — compact row -->
+                <div class="flex gap-2 sm:gap-1.5 w-full mb-5 sm:mb-4 text-[11px] sm:text-[11px] font-semibold text-gray-700">
+                    <div class="glass-chip-soft flex-1 rounded-full px-2.5 py-2.5 sm:px-2 sm:py-1.5 whitespace-nowrap">💸 Rs. 100 bachao</div>
+                    <div class="glass-chip-soft flex-1 rounded-full px-2.5 py-2.5 sm:px-2 sm:py-1.5 whitespace-nowrap">⚡ Fast processing</div>
+                    <div class="glass-chip-soft flex-1 rounded-full px-2.5 py-2.5 sm:px-2 sm:py-1.5 whitespace-nowrap">🎁 Extra deals</div>
+                </div>
+
+                <!-- Primary button -->
+                <button type="button" onclick="selectCreditFromUpsell()"
+                    class="btn-pulse-glow w-full py-4 sm:py-3.5 px-5 rounded-full text-white font-bold text-base sm:text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 mb-3 sm:mb-2"
+                    style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Pay Online — Save Rs. 100</span>
+                </button>
+
+                <!-- Secondary -->
+                <button type="button" onclick="selectCodFromUpsell()"
+                    class="w-full py-3 sm:py-2 px-4 rounded-full text-sm sm:text-sm font-semibold text-white/85 hover:text-white hover:bg-white/10 transition-colors">
+                    No thanks, COD (+Rs. 100)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="{{ asset('js/search.js') }}?v={{ @filemtime(public_path('js/search.js')) ?: 1 }}"></script>
     <script>
         const CK_CSRF = '{{ csrf_token() }}';
 
         /* ============================================================
-           LOCATION SELECTOR (same logic as addresses page, prefixed for checkout)
+           LOCATION SELECTOR
            ============================================================ */
         const CKLocationState = {
             level: 'province',
@@ -684,6 +912,95 @@
         }
 
         /* ============================================================
+           PAYMENT METHOD & COD UPSELL
+           ============================================================ */
+        const creditRadio = document.querySelector('input[name="payment_method"][value="credit_card"]');
+        const codRadio = document.querySelector('input[name="payment_method"][value="cod"]');
+        const creditCardForm = document.getElementById('credit-card-form');
+        const codUpsellOverlay = document.getElementById('codUpsellOverlay');
+        const codFeeBadge = document.getElementById('codFeeBadge');
+        let codConfirmed = false;
+
+        function syncPaymentUI() {
+            const isCod = codRadio && codRadio.checked;
+            if (creditCardForm) {
+                creditCardForm.classList.toggle('hidden', !!isCod);
+            }
+            if (codFeeBadge) {
+                codFeeBadge.classList.toggle('ring-2', !!isCod);
+                codFeeBadge.classList.toggle('ring-red-300', !!isCod);
+            }
+        }
+
+        function handleCodIntent(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            openCodUpsell();
+            return false;
+        }
+
+        function openCodUpsell() {
+            if (!codUpsellOverlay) return;
+            codUpsellOverlay.classList.remove('hidden');
+            codUpsellOverlay.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => codUpsellOverlay.classList.add('is-open'));
+        }
+
+        function closeCodUpsell(selectCod = false) {
+            if (!codUpsellOverlay) return;
+            codUpsellOverlay.classList.remove('is-open');
+            setTimeout(() => {
+                codUpsellOverlay.classList.add('hidden');
+                codUpsellOverlay.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 260);
+
+            if (selectCod) {
+                codConfirmed = true;
+                if (codRadio) codRadio.checked = true;
+                setTimeout(() => { codConfirmed = false; }, 400);
+            } else {
+                if (creditRadio) creditRadio.checked = true;
+            }
+            syncPaymentUI();
+        }
+
+        function selectCreditFromUpsell() {
+            closeCodUpsell(false);
+        }
+
+        function selectCodFromUpsell() {
+            closeCodUpsell(true);
+        }
+
+        if (creditRadio) {
+            creditRadio.addEventListener('change', function () {
+                if (this.checked) syncPaymentUI();
+            });
+        }
+        if (codRadio) {
+            codRadio.addEventListener('change', function () {
+                if (this.checked && !codConfirmed) {
+                    this.checked = false;
+                    if (creditRadio) creditRadio.checked = true;
+                    syncPaymentUI();
+                    openCodUpsell();
+                } else if (this.checked) {
+                    syncPaymentUI();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && codUpsellOverlay && !codUpsellOverlay.classList.contains('hidden')) {
+                closeCodUpsell(false);
+            }
+        });
+
+        /* ============================================================
            EXISTING CHECKOUT JS
            ============================================================ */
         document.getElementById('checkout-form').addEventListener('submit', function(e) {
@@ -707,7 +1024,8 @@
                 return;
             }
 
-            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            const checkedPayment = document.querySelector('input[name="payment_method"]:checked');
+            const paymentMethod = checkedPayment ? checkedPayment.value : 'credit_card';
             if (paymentMethod === 'credit_card') {
                 const cardNumber = document.getElementById('cardNumber').value;
                 const expiryDate = document.getElementById('expiryDate').value;
@@ -800,7 +1118,6 @@
             });
             formData.append('user_id', '{{ Auth::id() }}');
 
-            // Make sure location_display is fresh
             formData.set('location_display', document.getElementById('checkout-location-display').value || '');
 
             const button = this;
@@ -886,8 +1203,12 @@
             }
         }
 
-        function showCreditCardForm() { document.getElementById('credit-card-form').classList.remove('hidden'); }
-        function hideCreditCardForm() { document.getElementById('credit-card-form').classList.add('hidden'); }
+        function showCreditCardForm() {
+            if (creditCardForm) creditCardForm.classList.remove('hidden');
+        }
+        function hideCreditCardForm() {
+            if (creditCardForm) creditCardForm.classList.add('hidden');
+        }
 
         function showNewAddressSection() {
             document.getElementById('new-address-section').classList.remove('hidden');
@@ -914,6 +1235,7 @@
         // Init
         document.addEventListener('DOMContentLoaded', function () {
             initCheckoutLocationSelector();
+            syncPaymentUI();
         });
     </script>
 </body>

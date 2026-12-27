@@ -294,7 +294,12 @@
                             <span class="plus-icon text-xl text-pink-500 shrink-0 transition-transform duration-300 transform">+</span>
                         </button>
                         <div class="accordion-content px-4 sm:px-6 text-sm sm:text-base text-gray-600 leading-relaxed">
-                            <p>Yes, COD is available in most areas across Pakistan.<br><br>You can choose COD during checkout if you prefer to pay after receiving the item.<br><br>Note: For high-value orders or customized items, partial advance payment may be requested.</p>
+                            <p>
+                                - <strong>Cash on Delivery:</strong> Rs. 100 extra admin fee will be charged.<br>
+                                - <strong>Online Payment:</strong> No extra admin fee. Pay online and save Rs. 100!
+                                <br><br>
+                                <strong>Note:</strong> Extra advance payment may be required for some special or high-value orders.
+                            </p>
                         </div>
                     </div>
                     <!-- FAQ Item 9 -->

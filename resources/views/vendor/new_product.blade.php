@@ -625,26 +625,6 @@
             display: inline-block;
         }
 
-        /* GST Calculation Styling */
-        .gst-calc {
-            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
-            border: 1px solid #fbcfe8;
-        }
-
-        .gst-calc h4 {
-            color: #C94A72;
-            font-weight: 600;
-        }
-
-        .gst-badge {
-            background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
         /* Submit Button Specific Styling */
         #submitBtn {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -981,18 +961,14 @@
 
         /* ================================================================
            Mobile app-style overrides (< 768px only) — desktop untouched.
-           CSS-only usability pass: cards, touch targets, sticky submit.
            ================================================================ */
         @media (max-width: 767px) {
-            /* Header sits flush; content column gets p-4 + clearance for
-               the fixed bottom nav (z-9999) */
             main.flex-1 { padding: 0 !important; }
             main.flex-1 > .max-w-4xl {
                 padding: 1rem !important;
                 padding-bottom: 7rem !important;
             }
 
-            /* Card-ify each form section */
             .form-section {
                 border-radius: 1.25rem;
                 padding: 1.25rem 1rem;
@@ -1001,8 +977,6 @@
             }
             .form-section h2 { font-size: 1.05rem; }
 
-            /* Touch-friendly fields: 44px targets, 16px font (no iOS zoom),
-               soft rounding, pink focus */
             #productForm input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
             #productForm select,
             #productForm textarea {
@@ -1020,7 +994,6 @@
             }
             #productForm .btn-primary { min-height: 44px; }
 
-            /* Upload dropzones: neat dashed brand cards */
             .image-upload-container { border-radius: 1rem; }
             .image-upload-label {
                 border-radius: 1rem;
@@ -1032,8 +1005,6 @@
                 border-color: rgba(232, 93, 133, 0.35);
             }
 
-            /* Sticky full-width wizard nav row, floating above the
-               bottom nav (nav z-9999, MJGuider z-9990 -> use 9980) */
             .wizard-nav {
                 position: sticky;
                 bottom: calc(4.5rem + env(safe-area-inset-bottom));
@@ -1077,7 +1048,6 @@
             #submitBtn:hover,
             .wizard-btn-continue:hover { transform: none; }
 
-            /* Compact stepper header on mobile */
             .wizard-header { padding: 0.75rem 0.875rem; }
             .wizard-chip .chip-label { font-size: 0.7rem; }
         }
@@ -1309,19 +1279,7 @@
                             <div class="error-message hidden" id="conditionError"></div>
                         </div>
 
-                        <!-- ============ Fashion-category-only fields ============
-                             Shown when category is one of the 5 fashion categories
-                             (Men's Fashion / Women's Fashion / Kids & Baby Fashion /
-                             Footwear / Fashion Accessories & Bags), toggled by
-                             toggleFashionFields() below. Stored in fashion_attributes
-                             (JSON). Common fields always show; exactly one of the 5
-                             category-specific partials shows underneath, picked by
-                             toggleFashionCategoryFields() keyed off the category
-                             itself (these are 5 sibling top-level categories, not
-                             subcategories of one parent, so — unlike Jewellery's
-                             subcategory-keyed toggle — the discriminator here is the
-                             mainCategory select). -->
-                        <!-- ======================================================== -->
+                        <!-- Fashion-category-only fields -->
                         <div id="fashionFieldsWrap" class="hidden">
                             @include('vendor.partials.fashion_common_fields', ['fa' => $faAttrs ?? []])
 
@@ -1342,12 +1300,7 @@
                             </div>
                         </div>
 
-                        <!-- ============ Jewellery & Accessories-only fields ============
-                             Shown only when category = "Jewellery & Accessories" (toggled by
-                             toggleJewelryFields() below). Stored in jewelry_attributes (JSON).
-                             The per-subcategory block (11 partials) is toggled a second level
-                             deep by toggleJewelrySubFields(), keyed off the subcategory select. -->
-                        <!-- ============================================================== -->
+                        <!-- Jewellery & Accessories-only fields -->
                         <div id="jewelryFieldsWrap" class="hidden">
                             @include('vendor.partials.jewelry_common_fields', ['ja' => $jaAttrs ?? []])
 
@@ -1391,14 +1344,7 @@
                             </div>
                         </div>
 
-                        <!-- ============ Fragrance & Scents-only fields ============
-                             Shown only when category = "Fragrance & Scents" (toggled by
-                             toggleFragranceFields() below). Stored in fragrance_attributes
-                             (JSON). 4 of the 6 subcategories have one extra conditional
-                             field/block, toggled a second level deep by
-                             toggleFragranceSubFields() — Attars and Perfume Oils SHARE the
-                             "Alcohol Free" field/partial; Body Mists has no extra field. -->
-                        <!-- ========================================================== -->
+                        <!-- Fragrance & Scents-only fields -->
                         <div id="fragranceFieldsWrap" class="hidden">
                             @include('vendor.partials.fragrance_common_fields', ['fr' => $frAttrs ?? []])
 
@@ -1421,27 +1367,27 @@
                             </div>
                         </div>
 
-                        <!-- ============ Bags & Luggage-only fields ============ -->
+                        <!-- Bags & Luggage-only fields -->
                         <div id="bagsFieldsWrap" class="hidden">
                             @include('vendor.partials.bags_common_fields', ['bg' => $bgAttrs ?? []])
                         </div>
 
-                        <!-- ============ Personal Gym Accessories-only fields ============ -->
+                        <!-- Personal Gym Accessories-only fields -->
                         <div id="gymFieldsWrap" class="hidden">
                             @include('vendor.partials.gym_common_fields', ['gm' => $gmAttrs ?? []])
                         </div>
 
-                        <!-- ============ Kitchen & Dining-only fields ============ -->
+                        <!-- Kitchen & Dining-only fields -->
                         <div id="kitchenFieldsWrap" class="hidden">
                             @include('vendor.partials.kitchen_common_fields', ['kt' => $ktAttrs ?? []])
                         </div>
 
-                        <!-- ============ Smart Home & Gadgets-only fields ============ -->
+                        <!-- Smart Home & Gadgets-only fields -->
                         <div id="smarthomeFieldsWrap" class="hidden">
                             @include('vendor.partials.smarthome_common_fields', ['sm' => $smAttrs ?? []])
                         </div>
 
-                        <!-- ============ Personal Care & Daily Essentials-only fields ============ -->
+                        <!-- Personal Care & Daily Essentials-only fields -->
                         <div id="personalcareFieldsWrap" class="hidden">
                             @include('vendor.partials.personalcare_common_fields', ['pc' => $pcAttrs ?? []])
                         </div>
@@ -1618,25 +1564,27 @@
                                 </div>
                             </div>
                             
-                            <!-- GST Calculation & MRP Validation -->
+                            <!-- Price Summary & MRP Validation (GST removed — commented below for future re-enable) -->
                             <div class="mt-6 p-4 bg-pink-50 border border-pink-200 rounded-md">
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <!-- GST Calculation -->
+                                    <!-- Price Summary -->
                                     <div>
                                         <h4 class="text-[#C94A72] font-semibold mb-2 flex items-center">
-                                            <i class="fas fa-percentage mr-2"></i> GST Calculation (17%)
+                                            <i class="fas fa-tag mr-2"></i> Price Summary
                                         </h4>
                                         <div class="space-y-2">
                                             <div class="flex justify-between items-center">
                                                 <span class="text-sm text-[#E85D85]">Selling Price:</span>
                                                 <span class="text-[#C94A72] font-medium" id="gstSellingPrice">Rs. 0.00</span>
                                             </div>
+                                            {{-- GST row commented for future re-enable
                                             <div class="flex justify-between items-center">
                                                 <span class="text-sm text-[#E85D85]">GST (17%):</span>
                                                 <span class="text-[#C94A72] font-medium" id="gstAmount">Rs. 0.00</span>
                                             </div>
+                                            --}}
                                             <div class="flex justify-between items-center pt-2 border-t border-pink-200">
-                                                <span class="text-sm font-semibold text-[#C94A72]">Total with GST:</span>
+                                                <span class="text-sm font-semibold text-[#C94A72]">Total Price:</span>
                                                 <span class="text-[#C94A72] font-bold" id="gstTotal">Rs. 0.00</span>
                                             </div>
                                         </div>
@@ -1687,7 +1635,7 @@
                                 </div>
                                 <div class="info-note">
                                     <i class="fas fa-lightbulb mr-1"></i>
-                                    GST is always calculated on selling price for tax purposes. MRP is for display only to show discounts.
+                                    MRP is for display only to show discounts. No GST is applied at checkout.
                                 </div>
                             </div>
                         </div>
@@ -1772,7 +1720,7 @@
                         <!-- ============ STEP 5: Review & Publish ============ -->
                         <div class="wizard-step space-y-6" data-step="5">
 
-                        <!-- Review your product (live preview, moved from the old side column) -->
+                        <!-- Review your product -->
                         <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6 preview-box w-full">
                             <h2 class="text-xl font-bold text-gray-800 mb-4 pb-3 border-b border-gray-100 flex items-center">
                                 <i class="fas fa-eye text-[#E85D85] mr-2"></i> Review — aisa dikhega aapka product
@@ -1792,7 +1740,7 @@
                                     <div class="preview-images-grid" id="previewImages">
                                         <!-- Images will be populated here -->
                                     </div>
-                                    <!-- Video Preview (filled by JS when a video is added) -->
+                                    <!-- Video Preview -->
                                     <div id="previewVideo" class="hidden">
                                         <video controls playsinline></video>
                                     </div>
@@ -1875,7 +1823,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- GST -->
+                                        {{-- GST row commented for future re-enable
                                         <div class="flex justify-between items-center bg-pink-100 px-2 py-1 rounded">
                                             <div class="flex items-center">
                                                 <span class="text-gray-600 text-sm flex items-center">
@@ -1885,6 +1833,7 @@
                                             </div>
                                             <span class="text-[#C94A72] font-medium" id="previewGST">Rs. 0.00</span>
                                         </div>
+                                        --}}
 
                                         <!-- Delivery Charges -->
                                         <div class="flex justify-between items-center hidden">
@@ -1902,7 +1851,7 @@
                                         <div class="mt-3 pt-2 border-t border-pink-200">
                                             <p class="text-xs text-[#E85D85]">
                                                 <i class="fas fa-info-circle mr-1"></i>
-                                                Total = Selling Price + 17% GST + Delivery
+                                                Total = Selling Price (No GST applied)
                                             </p>
                                         </div>
                                     </div>
@@ -2068,6 +2017,9 @@
     </template>
 
     <script>
+        // GST disabled: set to 0.17 to re-enable GST everywhere in this page
+        const GST_RATE = 0;
+
         // Global state
         const state = {
             totalImages: 5,
@@ -2466,8 +2418,6 @@
         function validateMRP() {
             const mrp = parseFloat(document.getElementById('mrp')?.value) || 0;
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
-            const gstAmount = sellingPrice * 0.17;
-            const sellingPriceWithGST = sellingPrice + gstAmount;
             
             clearFieldError('mrp');
             
@@ -2481,13 +2431,6 @@
             if (mrp <= sellingPrice) {
                 showFieldError('mrp', 'MRP must be greater than selling price to show discount');
                 showMRPWarning('MRP must be greater than selling price');
-                return false;
-            }
-            
-            // MRP must be at least equal to (selling price + GST)
-            if (mrp < sellingPrice) {
-                showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
-                showMRPWarning(`MRP is below (Selling Price)`);
                 return false;
             }
             
@@ -2587,9 +2530,7 @@
             toggleSimpleCategoryFields(mainCategory.value);
         }
 
-        // Categories that use the fashion_attributes JSON block — 5 sibling
-        // top-level categories, each with its own category-specific partial
-        // (mapped below in FASHION_CATEGORY_WRAP_IDS).
+        // Categories that use the fashion_attributes JSON block
         const FASHION_CATEGORIES = [
             "Men's Fashion",
             "Women's Fashion",
@@ -2609,10 +2550,7 @@
             toggleFashionCategoryFields(categoryValue);
         }
 
-        // Category name -> its fashion category-specific partial wrap id.
-        // Fashion's "second level" is the category itself (5 sibling
-        // top-level categories), unlike Jewellery/Fragrance where it's the
-        // subcategory select under one shared parent category.
+        // Category name -> its fashion category-specific partial wrap id
         const FASHION_CATEGORY_WRAP_IDS = {
             "Men's Fashion": 'faCat_MensFashion',
             "Women's Fashion": 'faCat_WomensFashion',
@@ -2630,10 +2568,7 @@
             });
         }
 
-        // Shared "add another size / remove size" repeater wiring, used by
-        // both Men's Fashion (fa_* prefix) and Women's Fashion (faw_* prefix)
-        // — the only 2 of the 5 fashion categories with a Sizes & Stock
-        // repeater (Kids & Baby uses a single Size field instead).
+        // Shared "add another size / remove size" repeater wiring
         function wireFashionSizeRepeater(addBtnId, rowsId, templateId, removeBtnClass, rowClass) {
             const addSizeBtn = document.getElementById(addBtnId);
             const sizeRows = document.getElementById(rowsId);
@@ -2658,9 +2593,7 @@
             });
         }
 
-        // Category that uses the jewelry_attributes JSON block (two-level
-        // conditional: category shows the common jewellery fields + the
-        // subcategory picker below decides which of the 11 small partials show).
+        // Category that uses the jewelry_attributes JSON block
         const JEWELRY_CATEGORIES = ["Jewellery & Accessories"];
 
         function toggleJewelryFields(categoryValue) {
@@ -2673,7 +2606,7 @@
             }
         }
 
-        // Subcategory name -> its jewelry partial wrap id.
+        // Subcategory name -> its jewelry partial wrap id
         const JEWELRY_SUB_WRAP_IDS = {
             'Rings': 'jwSub_Rings',
             'Necklace': 'jwSub_Necklace',
@@ -2701,9 +2634,7 @@
             }
         }
 
-        // Category that uses the fragrance_attributes JSON block (two-level
-        // conditional, same shape as jewellery: common fields always show,
-        // then 4 of the 6 subcategories reveal one extra small block).
+        // Category that uses the fragrance_attributes JSON block
         const FRAGRANCE_CATEGORIES = ["Fragrance & Scents"];
 
         function toggleFragranceFields(categoryValue) {
@@ -2712,9 +2643,7 @@
             wrap.classList.toggle('hidden', !FRAGRANCE_CATEGORIES.includes(categoryValue));
         }
 
-        // Subcategory name -> its fragrance partial wrap id. Attars and Perfume
-        // Oils intentionally map to the SAME wrap id (they share one field).
-        // Body Mists (and no selection) have no entry -> no extra block shows.
+        // Subcategory name -> its fragrance partial wrap id
         const FRAGRANCE_SUB_WRAP_IDS = {
             'Perfumes': 'frSub_Perfumes',
             'Attars': 'frSub_AttarsOils',
@@ -2737,10 +2666,7 @@
             }
         }
 
-        // Bags & Luggage / Personal Gym Accessories / Kitchen & Dining / Smart
-        // Home & Gadgets / Personal Care & Daily Essentials: each is a single
-        // common-fields block with no per-subcategory forms, so one shared
-        // config-driven helper covers all 5 (avoids 5 near-identical functions).
+        // Simple categories
         const SIMPLE_CATEGORY_FIELD_CONFIGS = [
             { category: 'Bags & Luggage', wrapId: 'bagsFieldsWrap' },
             { category: 'Personal Gym Accessories', wrapId: 'gymFieldsWrap' },
@@ -2757,8 +2683,7 @@
             });
         }
 
-        // Generic "select value === 'Yes' -> reveal wrap" helper, shared by every
-        // Yes/No conditional field across jewellery/fragrance/etc partials.
+        // Generic "select value === 'Yes' -> reveal wrap" helper
         function wireYesNoToggle(selectId, wrapId) {
             const select = document.getElementById(selectId);
             const wrap = document.getElementById(wrapId);
@@ -2768,7 +2693,7 @@
             update();
         }
 
-        // Jewellery Material -> Purity (Gold/Silver only) conditional options
+        // Jewellery Material -> Purity conditional options
         const JEWELRY_PURITY_OPTIONS = {
             'Gold': ['10K', '14K', '18K', '21K', '22K', '24K'],
             'Silver': ['925 Silver (Sterling Silver)', '999 Silver (Fine Silver)'],
@@ -2813,13 +2738,12 @@
                 });
             }
 
-            // Men's Fashion size+stock repeater (fa_* prefix, unchanged).
+            // Men's Fashion size+stock repeater
             wireFashionSizeRepeater('faAddSizeBtn', 'faSizeRows', 'faSizeRowTemplate', 'fa-remove-size-btn', 'fa-size-row');
-            // Women's Fashion size+stock repeater (faw_* prefix, same pattern).
+            // Women's Fashion size+stock repeater
             wireFashionSizeRepeater('fawAddSizeBtn', 'fawSizeRows', 'fawSizeRowTemplate', 'faw-remove-size-btn', 'faw-size-row');
 
-            // Initial show/hide on page load (covers edit mode where the
-            // category select is pre-selected before any 'change' event fires)
+            // Initial show/hide on page load
             toggleFashionFields(document.getElementById('mainCategory')?.value);
             toggleJewelryFields(document.getElementById('mainCategory')?.value);
             toggleJewelrySubFields(document.getElementById('subCategory')?.value);
@@ -2828,8 +2752,7 @@
             toggleSimpleCategoryFields(document.getElementById('mainCategory')?.value);
         });
 
-        // Jewellery & Accessories: subcategory-level toggle + Material/Purity +
-        // every "Stone Included (Yes/No) -> Stone Type" conditional pair.
+        // Jewellery & Accessories: subcategory-level toggle + Material/Purity
         document.addEventListener('DOMContentLoaded', function () {
             const subCategory = document.getElementById('subCategory');
             if (subCategory) {
@@ -2841,8 +2764,6 @@
             const materialSelect = document.getElementById('jw_material');
             if (materialSelect) {
                 materialSelect.addEventListener('change', () => updateJewelryPurity(false));
-                // Prefill (edit mode): rebuild options once for the current material,
-                // preserving the saved purity value.
                 updateJewelryPurity(true);
             }
 
@@ -2854,9 +2775,7 @@
             wireYesNoToggle('jws_charm_stone_included', 'jws_charm_stone_type_wrap');
         });
 
-        // Fragrance & Scents: subcategory-level toggle + every "X Yes/No ->
-        // duration/extra field" conditional pair across the common + 4
-        // subcategory-specific partials.
+        // Fragrance & Scents: subcategory-level toggle
         document.addEventListener('DOMContentLoaded', function () {
             const subCategory = document.getElementById('subCategory');
             if (subCategory) {
@@ -2868,9 +2787,7 @@
             wireYesNoToggle('fr_warranty', 'fr_warranty_duration_wrap');
         });
 
-        // Bags & Luggage / Personal Gym Accessories / Kitchen & Dining / Smart
-        // Home & Gadgets / Personal Care & Daily Essentials: each category's
-        // own "Warranty Yes/No -> duration" pair.
+        // Simple categories warranty toggles
         document.addEventListener('DOMContentLoaded', function () {
             wireYesNoToggle('bg_warranty', 'bg_warranty_duration_wrap');
             wireYesNoToggle('gm_warranty', 'gm_warranty_duration_wrap');
@@ -3046,18 +2963,15 @@
             @endif
         }
 
-        // Calculate GST and update price breakdown
+        // Calculate price summary and update breakdown (GST disabled — GST_RATE = 0)
         function calculatePrices() {
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
             const mrp = parseFloat(document.getElementById('mrp')?.value) || 0;
-            const deliveryCharges = 250; // Fixed delivery charges
             
-            // Calculate GST (17% on selling price)
-            const gstAmount = sellingPrice * 0.17;
+            const gstAmount = sellingPrice * GST_RATE;
             const sellingPriceWithGST = sellingPrice + gstAmount;
-            const totalPrice = sellingPriceWithGST + deliveryCharges;
             
-            // Update GST calculation display
+            // Update price summary display
             const gstSellingPriceElement = document.getElementById('gstSellingPrice');
             const gstAmountElement = document.getElementById('gstAmount');
             const gstTotalElement = document.getElementById('gstTotal');
@@ -3088,22 +3002,17 @@
             
             // Validate MRP and show discount
             if (mrp > 0 && sellingPrice > 0) {
-                // Check if MRP is valid for discount
-                if (mrp > sellingPrice && mrp >= sellingPrice) {
-                    // Calculate discount percentage
+                if (mrp > sellingPrice) {
                     const discount = ((mrp - sellingPrice) / mrp) * 100;
                     
-                    // Show discount calculation
                     discountCalculation.classList.remove('hidden');
                     discountPercentage.textContent = `${discount.toFixed(1)}% OFF`;
                     
-                    // Show valid validation
                     mrpValidation.classList.remove('hidden');
                     mrpValidation.classList.remove('invalid');
                     mrpValidation.classList.add('valid');
                     mrpValidation.innerHTML = `<i class="fas fa-check-circle mr-1"></i><span>Valid discount: ${discount.toFixed(1)}% off MRP</span>`;
                 } else {
-                    // MRP is invalid for discount
                     discountCalculation.classList.add('hidden');
                     mrpValidation.classList.remove('hidden');
                     mrpValidation.classList.remove('valid');
@@ -3116,7 +3025,6 @@
                     }
                 }
             } else {
-                // No MRP or no selling price
                 discountCalculation.classList.add('hidden');
                 mrpValidation.classList.add('hidden');
             }
@@ -3125,23 +3033,27 @@
             updatePricePreview();
         }
 
-        // Update price preview in right column
+        // Update price preview in review card (GST disabled — GST_RATE = 0)
         function updatePricePreview() {
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
             const mrp = parseFloat(document.getElementById('mrp')?.value) || 0;
             const deliveryCharges = 250;
             
-            // Calculate GST (17% on selling price)
-            const gstAmount = sellingPrice * 0.17;
-            const sellingPriceWithGST = sellingPrice + gstAmount;
-            // const totalPrice = sellingPriceWithGST + deliveryCharges;
-            const totalPrice = sellingPriceWithGST;
+            const gstAmount = sellingPrice * GST_RATE;
+            const totalPrice = sellingPrice + gstAmount;
             
-            // Update price breakdown elements
-            document.getElementById('previewSellingPrice').textContent = formatCurrency(sellingPrice);
-            document.getElementById('previewGST').textContent = formatCurrency(gstAmount);
-            document.getElementById('previewDelivery').textContent = formatCurrency(deliveryCharges);
-            document.getElementById('previewTotalPrice').textContent = formatCurrency(totalPrice);
+            // Update price breakdown elements (guarded — previewGST row is commented out)
+            const previewSelling = document.getElementById('previewSellingPrice');
+            if (previewSelling) previewSelling.textContent = formatCurrency(sellingPrice);
+
+            const previewGst = document.getElementById('previewGST');
+            if (previewGst) previewGst.textContent = formatCurrency(gstAmount);
+
+            const previewDelivery = document.getElementById('previewDelivery');
+            if (previewDelivery) previewDelivery.textContent = formatCurrency(deliveryCharges);
+
+            const previewTotal = document.getElementById('previewTotalPrice');
+            if (previewTotal) previewTotal.textContent = formatCurrency(totalPrice);
             
             // Update MRP and discount display
             const mrpContainer = document.getElementById('previewMRPContainer');
@@ -3150,16 +3062,13 @@
             const previewDiscount = document.getElementById('previewDiscount');
             
             if (mrp > 0 && sellingPrice > 0 && mrp > sellingPrice) {
-                // Calculate discount
                 const discount = ((mrp - sellingPrice) / mrp) * 100;
                 
-                // Show MRP and discount
                 mrpContainer.classList.remove('hidden');
                 discountContainer.classList.remove('hidden');
                 previewMRP.textContent = formatCurrency(mrp);
                 previewDiscount.textContent = `${discount.toFixed(1)}% OFF`;
             } else {
-                // Hide MRP and discount
                 mrpContainer.classList.add('hidden');
                 discountContainer.classList.add('hidden');
             }
@@ -3199,8 +3108,7 @@
             const charCount = clone.querySelector('.char-count');
             const removeFaultBtn = clone.querySelector('.remove-fault');
 
-            // Freehand pencil annotation: lets the vendor mark/underline damage
-            // directly on the fault photo before it's uploaded.
+            // Freehand pencil annotation
             if (window.FaultAnnotator && imageContainer) {
                 window.FaultAnnotator.attachBadge(imageContainer, fileInput);
             }
@@ -3252,7 +3160,6 @@
 
         // Setup live preview
         function setupLivePreview() {
-            // Listen to all form inputs
             const form = document.getElementById('productForm');
             if (!form) return;
 
@@ -3406,7 +3313,6 @@
                 // Trigger category change to populate subcategories
                 const mainCategory = document.getElementById('mainCategory');
                 if (mainCategory) {
-                    // Trigger change event after a short delay to ensure DOM is ready
                     setTimeout(() => {
                         mainCategory.dispatchEvent(new Event('change'));
                     }, 100);
@@ -3424,13 +3330,8 @@
 
         // Load existing data
         function loadExistingData() {
-            // Load existing video
             loadExistingVideo();
-            
-            // Update preview images with existing ones
             updatePreviewImages();
-            
-            // Calculate prices
             calculatePrices();
         }
 
@@ -3438,36 +3339,29 @@
         async function handleFormSubmit(e) {
             e.preventDefault();
 
-            // Clear previous errors
             clearErrors();
 
             const savingDraft = state.savingDraft;
 
             if (savingDraft) {
-                // Draft save: skip validateForm entirely (server tolerates missing fields)
                 setDraftButtonsLoading(true);
             } else {
-                // Validate form
                 if (!validateForm()) {
                     scrollToFirstError();
                     return false;
                 }
 
-                // Show loading state
                 setSubmitButtonLoading(true);
             }
 
             try {
-                // Submit the form
                 const form = e.target;
                 const formData = new FormData(form);
                 
-                // Add editing mode flag
                 if (state.editingMode) {
                     formData.append('is_update', 'true');
                 }
                 
-                // Submit via AJAX
                 const response = await fetch(form.action, {
                     method: 'POST',
                     body: formData,
@@ -3477,24 +3371,20 @@
                     }
                 });
                 
-                // Check if response is JSON
                 const contentType = response.headers.get("content-type");
                 if (contentType && contentType.includes("application/json")) {
                     const result = await response.json();
                     console.log(result)
                     
                     if (result.success) {
-                        // Success handling
                         showSuccess(result.message || (savingDraft ? 'Draft saved successfully!' : (state.editingMode ? 'Product updated successfully!' : 'Product submitted successfully!')));
                         setTimeout(() => {
                             window.location.href = result.redirect || '/vendor/products';
                         }, 1500);
                     } else {
-                        // Error handling
                         resetSubmitState(savingDraft);
 
                         if (result.errors) {
-                            // Display field errors
                             Object.entries(result.errors).forEach(([field, messages]) => {
                                 showFieldError(field, messages[0]);
                             });
@@ -3504,7 +3394,6 @@
                         }
                     }
                 } else {
-                    // Not a JSON response, might be HTML or redirect
                     resetSubmitState(savingDraft);
                     showError('Server returned unexpected response. Please try again.');
                     console.error('Non-JSON response received');
@@ -3537,7 +3426,6 @@
                 const txt = btn.querySelector('.draft-btn-text');
                 if (txt) txt.textContent = isLoading ? 'Saving…' : 'Save as Draft';
             });
-            // Block publish while a draft save is in flight
             const submitBtn = document.getElementById('submitBtn');
             if (submitBtn) submitBtn.disabled = isLoading;
         }
@@ -3548,7 +3436,6 @@
 
             const isOtherCategory = document.getElementById('mainCategory')?.value === '__other__';
 
-            // Required fields
             const requiredFields = [
                 {id: 'productName', name: 'product_name'},
                 {id: 'mainCategory', name: 'category'},
@@ -3565,7 +3452,6 @@
             ];
 
             requiredFields.forEach(field => {
-                // "Other" category: subcategory select is disabled/not required
                 if (isOtherCategory && field.id === 'subCategory') return;
                 const element = document.getElementById(field.id);
                 if (element && !element.value.trim()) {
@@ -3574,7 +3460,6 @@
                 }
             });
 
-            // "Other" category requires a custom category name instead
             if (isOtherCategory) {
                 const customCategory = document.getElementById('customCategory');
                 if (!customCategory || !customCategory.value.trim()) {
@@ -3583,7 +3468,7 @@
                 }
             }
 
-            // Image validation - check total image count (existing + new - deleted)
+            // Image validation
             const newInputs = document.querySelectorAll('input[name="productImages[]"]');
             const existingInputs = document.querySelectorAll('input[name="existing_images[]"]');
             const deletedInputs = document.querySelectorAll('input[name="deleted_images[]"]');
@@ -3617,28 +3502,17 @@
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
             const mrp = parseFloat(document.getElementById('mrp')?.value) || 0;
             
-            // Clear price errors first
             clearFieldError('sellingPrice');
             clearFieldError('mrp');
             
-            // Validate selling price
             if (sellingPrice <= 0) {
                 showFieldError('sellingPrice', 'Selling price must be greater than 0');
                 isValid = false;
             }
             
-            // Validate MRP if provided
             if (mrp > 0) {
-                const gstAmount = sellingPrice * 0.17;
-                const sellingPriceWithGST = sellingPrice + gstAmount;
-                
                 if (mrp <= sellingPrice) {
                     showFieldError('mrp', 'MRP must be greater than selling price');
-                    isValid = false;
-                }
-                
-                if (mrp < sellingPrice) {
-                    showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
                     isValid = false;
                 }
             }
@@ -3653,7 +3527,7 @@
             return isValid;
         }
 
-        // Error-message div ids that don't follow the `${fieldId}Error` convention
+        // Error-message div ids mapping
         const fieldErrorIdMap = {
             'mainCategory': 'categoryError',
             'subCategory': 'subcategoryError'
@@ -3661,10 +3535,8 @@
 
         // Show field error
         function showFieldError(field, message) {
-            // Handle field name mapping
             let fieldId = field;
 
-            // Map field names to element IDs
             const fieldMap = {
                 'selling_price': 'sellingPrice',
                 'delivery_charges': 'deliveryCharges',
@@ -3713,7 +3585,6 @@
 
         // Clear all errors
         function clearErrors() {
-            // Remove error classes
             document.querySelectorAll('.has-error').forEach(el => {
                 el.classList.remove('has-error');
             });
@@ -3722,13 +3593,11 @@
                 el.classList.remove('error-section');
             });
             
-            // Hide error messages
             document.querySelectorAll('.error-message').forEach(el => {
                 el.classList.add('hidden');
                 el.innerHTML = '';
             });
             
-            // Hide notifications
             hideError();
             hideSuccess();
         }
@@ -3744,7 +3613,6 @@
                 contentElement.querySelector('p').textContent = message;
                 notification.classList.remove('hidden');
                 
-                // Auto-hide after 8 seconds
                 setTimeout(() => {
                     hideError();
                 }, 8000);
@@ -3770,7 +3638,6 @@
                 contentElement.querySelector('p').textContent = message;
                 notification.classList.remove('hidden');
                 
-                // Auto-hide after 5 seconds
                 setTimeout(() => {
                     hideSuccess();
                 }, 5000);
@@ -3803,7 +3670,7 @@
             }
         }
 
-        // Scroll to first error (activates the wizard step containing it first)
+        // Scroll to first error
         function scrollToFirstError() {
             const firstError = document.querySelector('.has-error') || document.querySelector('.form-section.error-section');
             if (firstError) {
@@ -3825,25 +3692,19 @@
         // Wizard: step switching, per-step validation, save-as-draft
         // ================================================================
 
-        // Show a wizard step (steps, chips, progress bar, scroll)
+        // Show a wizard step
         function showWizardStep(step, opts = {}) {
             step = Math.max(1, Math.min(WIZARD_TOTAL_STEPS, step));
             state.currentStep = step;
 
-            // Entering the review step: refresh the existing live-preview
-            // pipeline so the review card shows current values
-            // (updateLivePreview already calls calculatePrices +
-            // updatePreviewImages internally).
             if (step === WIZARD_TOTAL_STEPS && typeof updateLivePreview === 'function') {
                 updateLivePreview();
             }
 
-            // Toggle step containers
             document.querySelectorAll('.wizard-step').forEach(el => {
                 el.classList.toggle('active', parseInt(el.dataset.step, 10) === step);
             });
 
-            // Update chips
             document.querySelectorAll('.wizard-chip').forEach(chip => {
                 const s = parseInt(chip.dataset.step, 10);
                 chip.classList.toggle('current', s === step);
@@ -3854,13 +3715,11 @@
                 }
             });
 
-            // Animate progress bar
             const bar = document.getElementById('wizardProgressBar');
             if (bar) {
                 bar.style.width = ((step / WIZARD_TOTAL_STEPS) * 100) + '%';
             }
 
-            // Scroll to top of the form
             if (!opts.noScroll) {
                 const header = document.getElementById('wizardHeader') || document.getElementById('productForm');
                 if (header) {
@@ -3869,7 +3728,7 @@
             }
         }
 
-        // Count total product images (new inputs with files + existing - deleted)
+        // Count total product images
         function countTotalProductImages() {
             const newInputs = document.querySelectorAll('input[name="productImages[]"]');
             const existingInputs = document.querySelectorAll('input[name="existing_images[]"]');
@@ -3931,16 +3790,8 @@
                 }
 
                 if (mrp > 0) {
-                    const gstAmount = sellingPrice * 0.17;
-                    const sellingPriceWithGST = sellingPrice + gstAmount;
-
                     if (mrp <= sellingPrice) {
                         showFieldError('mrp', 'MRP must be greater than selling price');
-                        isValid = false;
-                    }
-
-                    if (mrp < sellingPrice) {
-                        showFieldError('mrp', `MRP must be at least Rs. ${formatCurrencyNumber(sellingPrice)} (Selling Price)`);
                         isValid = false;
                     }
                 }
@@ -3972,7 +3823,6 @@
 
         // Wire up wizard controls + save-as-draft buttons
         function initWizard() {
-            // Continue buttons
             document.querySelectorAll('[data-wizard-next]').forEach(btn => {
                 btn.addEventListener('click', function() {
                     clearErrors();
@@ -3984,14 +3834,12 @@
                 });
             });
 
-            // Back buttons
             document.querySelectorAll('[data-wizard-back]').forEach(btn => {
                 btn.addEventListener('click', function() {
                     showWizardStep(state.currentStep - 1);
                 });
             });
 
-            // Stepper chips: back freely; forward only through valid steps
             document.querySelectorAll('.wizard-chip').forEach(chip => {
                 chip.addEventListener('click', function() {
                     const target = parseInt(this.dataset.step, 10);
@@ -4014,12 +3862,10 @@
                 });
             });
 
-            // Save-as-Draft buttons (one per step nav)
             document.querySelectorAll('.save-draft-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
                     if (state.savingDraft) return;
 
-                    // Lightweight validation: product name only
                     const nameInput = document.getElementById('productName');
                     if (!nameInput || !nameInput.value.trim()) {
                         clearErrors();
@@ -4043,7 +3889,6 @@
                 });
             });
 
-            // Initial paint (progress bar, chips)
             showWizardStep(1, { noScroll: true });
         }
 
@@ -4053,7 +3898,7 @@
             form.addEventListener('submit', handleFormSubmit);
         }
 
-        // Bulk image picker: selected files ko existing boxes (productImages[]) me bhar deta hai
+        // Bulk image picker
         document.addEventListener('DOMContentLoaded', function () {
             const picker = document.getElementById('bulkImagePicker');
             const pickBtn = document.getElementById('bulkImagePickBtn');

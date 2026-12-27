@@ -347,7 +347,7 @@
                 </div>
                 <div class="mt-3">
                     <span class="block text-gray-900/80 font-semibold text-[11px] uppercase tracking-[0.25em] leading-tight">Browse</span>
-                    <span class="block text-gray-900 font-bold text-3xl leading-tight" style="font-family: 'PT Serif', Georgia, serif; font-style: italic; letter-spacing: 0.5px;">MJ Cheezain</span>
+                    <span class="block text-gray-900 font-extrabold text-2xl" style="font-family: 'Poppins', sans-serif;">MJ Cheezain</span>
                     <div class="mt-1.5 w-12 h-[3px] rounded-full bg-white/60"></div>
                 </div>
             </div>

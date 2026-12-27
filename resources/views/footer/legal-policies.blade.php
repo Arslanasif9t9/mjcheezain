@@ -163,7 +163,7 @@
                     </li>
                     <li class="flex items-start text-base text-gray-700 mb-3">
                         <span class="text-pink-600 mr-3 mt-0.5 flex-shrink-0 font-bold" style="color:#FF7DA0;">&#8226;</span>
-                        <span><strong>MJ CHEEZAIN will charge no commission on your sales for the first 3 months.</strong> After the first 3 months, the applicable commission will be charged according to our Vendor Commission Policy.</span>
+                        <span><strong>MJ CHEEZAIN will charge no commission on your sales for the first 2 months.</strong> After the first 2 months, the applicable commission will be charged according to our Vendor Commission Policy.</span>
                     </li>
                     <li class="flex items-start text-base text-gray-700 mb-3">
                         <span class="text-pink-600 mr-3 mt-0.5 flex-shrink-0 font-bold" style="color:#FF7DA0;">&#8226;</span>

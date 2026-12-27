@@ -468,15 +468,12 @@
            CSS-only usability pass: cards, touch targets, sticky submit.
            ================================================================ */
         @media (max-width: 767px) {
-            /* Header sits flush; content column gets p-4 + clearance for
-               the fixed bottom nav (z-9999) */
             main.flex-1 { padding: 0 !important; }
             main.flex-1 > .max-w-7xl {
                 padding: 1rem !important;
                 padding-bottom: 7rem !important;
             }
 
-            /* Card-ify each form section */
             .form-section {
                 border-radius: 1.25rem;
                 padding: 1.25rem 1rem;
@@ -485,8 +482,6 @@
             }
             .form-section h2 { font-size: 1.05rem; }
 
-            /* Touch-friendly fields: 44px targets, 16px font (no iOS zoom),
-               soft rounding, pink focus */
             #productForm input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
             #productForm select,
             #productForm textarea {
@@ -504,7 +499,6 @@
             }
             #productForm .btn-primary { min-height: 44px; }
 
-            /* Upload dropzones: neat dashed brand cards */
             .image-upload-container { border-radius: 1rem; }
             .image-upload-label {
                 border-radius: 1rem;
@@ -516,8 +510,6 @@
                 border-color: rgba(232, 93, 133, 0.35);
             }
 
-            /* Sticky full-width gradient submit, floating above the
-               bottom nav (nav z-9999, MJGuider z-9990 -> use 9980) */
             #productForm > div.text-right {
                 position: sticky;
                 bottom: calc(4.5rem + env(safe-area-inset-bottom));
@@ -536,8 +528,6 @@
             }
             #submitBtn:hover { transform: none; }
 
-            /* Live preview stacks below the form: drop the nested
-               scrollbox / sticky so it reads as a normal card */
             .preview-box {
                 position: static !important;
                 max-height: none !important;
@@ -776,22 +766,24 @@
                                 </div>
                             </div>
 
-                            <!-- GST Calculation -->
+                            <!-- Price Summary (GST removed — commented below for future re-enable) -->
                             <div class="mt-6 p-4 bg-pink-50 border border-pink-200 rounded-md">
                                 <h4 class="text-[#C94A72] font-semibold mb-2 flex items-center">
-                                    <i class="fas fa-percentage mr-2"></i> GST Calculation (17%)
+                                    <i class="fas fa-tag mr-2"></i> Price Summary
                                 </h4>
                                 <div class="space-y-2">
                                     <div class="flex justify-between items-center">
                                         <span class="text-sm text-[#E85D85]">Selling Price:</span>
                                         <span class="text-[#C94A72] font-medium" id="gstSellingPrice">Rs. 0.00</span>
                                     </div>
+                                    {{-- GST row commented for future re-enable
                                     <div class="flex justify-between items-center">
                                         <span class="text-sm text-[#E85D85]">GST (17%):</span>
                                         <span class="text-[#C94A72] font-medium" id="gstAmount">Rs. 0.00</span>
                                     </div>
+                                    --}}
                                     <div class="flex justify-between items-center pt-2 border-t border-pink-200">
-                                        <span class="text-sm font-semibold text-[#C94A72]">Total with GST:</span>
+                                        <span class="text-sm font-semibold text-[#C94A72]">Total Price:</span>
                                         <span class="text-[#C94A72] font-bold" id="gstTotal">Rs. 0.00</span>
                                     </div>
                                 </div>
@@ -953,6 +945,7 @@
                                         </div>
                                     </div>
                                     
+                                    {{-- GST preview row commented for future re-enable
                                     <div class="flex justify-between items-center bg-pink-100 px-2 py-1 rounded">
                                         <div class="flex items-center">
                                             <span class="text-gray-600 text-sm flex items-center">
@@ -962,6 +955,7 @@
                                         </div>
                                         <span class="text-[#C94A72] font-medium" id="previewGST">Rs. 0.00</span>
                                     </div>
+                                    --}}
                                     
                                     <div class="flex justify-between items-center pt-2 border-t border-pink-200 mt-2">
                                         <span class="text-gray-800 font-bold">Total Price:</span>
@@ -1092,6 +1086,9 @@
     </template>
 
     <script>
+        // GST disabled: set to 0.17 to re-enable GST everywhere in this page
+        const GST_RATE = 0;
+
         // Store subcategories data
         let subcategoriesData = @json($subcategories);
         
@@ -1127,7 +1124,6 @@
                 input.dataset.index = i;
                 input.required = true;
 
-                // Add event listeners
                 input.addEventListener('change', function(e) {
                     handleImageUpload(e, container, previewContainer, previewImg, uploadLabel);
                 });
@@ -1146,7 +1142,6 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            // Validate file
             if (!validateImageFile(file)) {
                 e.target.value = '';
                 return;
@@ -1164,7 +1159,7 @@
 
         // Validate image file
         function validateImageFile(file) {
-            const maxSize = 5 * 1024 * 1024; // 5MB
+            const maxSize = 5 * 1024 * 1024;
             const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
             
             if (!allowedTypes.includes(file.type)) {
@@ -1270,7 +1265,7 @@
 
         // Validate video file
         function validateVideoFile(file) {
-            const maxSize = 50 * 1024 * 1024; // 50MB
+            const maxSize = 50 * 1024 * 1024;
             const allowedTypes = ['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm', 'video/ogg'];
             
             if (!allowedTypes.includes(file.type)) {
@@ -1288,18 +1283,14 @@
 
         // Setup event listeners
         function setupEventListeners() {
-            // Category change
             document.getElementById('mainCategory').addEventListener('change', updateSubcategories);
             
-            // Price calculation
             ['sellingPrice', 'mrp'].forEach(id => {
                 document.getElementById(id)?.addEventListener('input', calculatePrices);
             });
             
-            // Word count
             document.getElementById('description')?.addEventListener('input', updateWordCount);
             
-            // Add fault button
             document.getElementById('addFaultBtn')?.addEventListener('click', addFault);
         }
 
@@ -1318,8 +1309,6 @@
                 return;
             }
 
-            // Filter subcategories for selected category
-            // const filtered = subcategoriesData.filter(s => s.category_id == categoryId);
             const filtered = subcategoriesData;
             
             subCategory.innerHTML = '<option value="">Select subcategory</option>';
@@ -1334,7 +1323,6 @@
             subCategory.disabled = false;
             subCategory.classList.remove('bg-gray-100');
             
-            // Hide part type container initially
             partTypeContainer.classList.add('hidden');
         }
 
@@ -1346,7 +1334,6 @@
             const partTypeSelect = document.getElementById('partType');
 
             if (dropdownType) {
-                // Split dropdown type by commas and create options
                 const types = dropdownType.split(',').map(t => t.trim());
                 
                 partTypeSelect.innerHTML = '<option value="">Select part type</option>';
@@ -1363,23 +1350,33 @@
             }
         });
 
-        // Calculate GST and update price preview
+        // Calculate price preview (GST disabled — GST_RATE = 0)
         function calculatePrices() {
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
             const mrp = parseFloat(document.getElementById('mrp')?.value) || 0;
             
-            const gstAmount = sellingPrice * 0.17;
-            const sellingPriceWithGST = sellingPrice + gstAmount;
-            const totalPrice = sellingPriceWithGST; // No delivery charges in total
+            const gstAmount = sellingPrice * GST_RATE;
+            const totalPrice = sellingPrice + gstAmount;
 
-            document.getElementById('gstSellingPrice').textContent = formatCurrency(sellingPrice);
-            document.getElementById('gstAmount').textContent = formatCurrency(gstAmount);
-            document.getElementById('gstTotal').textContent = formatCurrency(sellingPriceWithGST);
+            const gstSellingPriceEl = document.getElementById('gstSellingPrice');
+            if (gstSellingPriceEl) gstSellingPriceEl.textContent = formatCurrency(sellingPrice);
+
+            // GST row hidden/removed from HTML — guard anyway
+            const gstAmountEl = document.getElementById('gstAmount');
+            if (gstAmountEl) gstAmountEl.textContent = formatCurrency(gstAmount);
+
+            const gstTotalEl = document.getElementById('gstTotal');
+            if (gstTotalEl) gstTotalEl.textContent = formatCurrency(totalPrice);
 
             // Update preview
-            document.getElementById('previewSellingPrice').textContent = formatCurrency(sellingPrice);
-            document.getElementById('previewGST').textContent = formatCurrency(gstAmount);
-            document.getElementById('previewTotalPrice').textContent = formatCurrency(totalPrice);
+            const previewSelling = document.getElementById('previewSellingPrice');
+            if (previewSelling) previewSelling.textContent = formatCurrency(sellingPrice);
+
+            const previewGst = document.getElementById('previewGST');
+            if (previewGst) previewGst.textContent = formatCurrency(gstAmount);
+
+            const previewTotal = document.getElementById('previewTotalPrice');
+            if (previewTotal) previewTotal.textContent = formatCurrency(totalPrice);
 
             // Handle MRP and discount
             const mrpContainer = document.getElementById('previewMRPContainer');
@@ -1431,8 +1428,6 @@
             const charCount = clone.querySelector('.char-count');
             const removeFaultBtn = clone.querySelector('.remove-fault');
 
-            // Freehand pencil annotation: lets the vendor mark/underline damage
-            // directly on the fault photo before it's uploaded.
             if (window.FaultAnnotator && imageContainer) {
                 window.FaultAnnotator.attachBadge(imageContainer, fileInput);
             }
@@ -1504,16 +1499,13 @@
             document.getElementById('previewShippingTime').textContent = getVal('shippingTime');
             document.getElementById('previewLocation').textContent = getVal('location');
 
-            // Category preview
             const categorySelect = document.getElementById('mainCategory');
             const categoryText = categorySelect.options[categorySelect.selectedIndex]?.text || '-';
             document.getElementById('previewCategory').textContent = categoryText;
 
-            // Part type preview
             const partType = document.getElementById('partType');
             document.getElementById('previewPartType').textContent = partType?.value || '-';
 
-            // Description preview
             const description = document.getElementById('description')?.value || '';
             const previewDescription = document.getElementById('previewDescription');
             
@@ -1609,9 +1601,6 @@
 
                 if (result.success) {
                     showSuccess(result.message);
-                    // setTimeout(() => {
-                    //     window.location.href = result.redirect || '/vendor/products';
-                    // }, 1500);
                 } else {
                     setSubmitButtonLoading(false);
                     
@@ -1635,7 +1624,6 @@
         function validateForm() {
             let isValid = true;
 
-            // Required fields
             const requiredFields = [
                 'productName', 'mainCategory', 'subCategory', 'brand', 
                 'model', 'madeIn', 'condition', 'sellingPrice', 'quantity',
@@ -1656,7 +1644,6 @@
                 }
             });
 
-            // Image validation
             const imageInputs = document.querySelectorAll('input[name="productImages[]"]');
             const filledImages = Array.from(imageInputs).filter(input => input.files.length > 0).length;
             
@@ -1665,7 +1652,6 @@
                 isValid = false;
             }
 
-            // Description word count
             const description = document.getElementById('description')?.value || '';
             const wordCount = description.trim().split(/\s+/).filter(w => w.length > 0).length;
             if (wordCount < 100) {
@@ -1673,14 +1659,12 @@
                 isValid = false;
             }
 
-            // Price validation
             const sellingPrice = parseFloat(document.getElementById('sellingPrice')?.value) || 0;
             if (sellingPrice <= 0) {
                 showFieldError('sellingPrice', 'Selling price must be greater than 0');
                 isValid = false;
             }
 
-            // Quantity validation
             const quantity = parseInt(document.getElementById('quantity')?.value) || 0;
             if (quantity < 1) {
                 showFieldError('quantity', 'Quantity must be at least 1');

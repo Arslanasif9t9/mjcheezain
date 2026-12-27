@@ -70,7 +70,7 @@
             <i class="fas fa-bell text-lg"></i>
             <!-- Unread Badge count -->
             @if($unreadNotifications > 0)
-                <span class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[9px] font-bold w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm border border-white">
+                <span class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm border border-white">
                     {{ $unreadNotifications }}
                 </span>
             @endif

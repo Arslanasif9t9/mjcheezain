@@ -27,8 +27,8 @@
             }
         }
         .font-serif-italic {
-            font-family: 'PT Serif', Georgia, serif;
-            font-style: italic;
+            font-family: "Poppins", sans-serif;
+            /* font-style: italic; */
         }
 
         /* Smooth mobile header scroll animation:
@@ -167,7 +167,7 @@
 
                     <!-- Brand Text: hidden by default, sits flush left on scroll -->
                     <div id="mobile-brand-wrapper" class="flex items-center transition-all duration-300 opacity-0 max-w-0 overflow-hidden pointer-events-none">
-                        <span class="font-serif-italic font-bold text-gray-900 text-sm whitespace-nowrap">MJ Cheezain</span>
+                        <span class="font-extrabold text-gray-900 text-sm whitespace-nowrap">MJ Cheezain</span>
                     </div>
 
                     <!-- Inline Search: expands inside this same row when the search icon is tapped -->
@@ -332,7 +332,7 @@
                 </div>
                 <div class="mt-3">
                     <span class="block text-gray-900/80 font-semibold text-[11px] uppercase tracking-[0.25em] leading-tight">Browse</span>
-                    <span class="block text-gray-900 font-bold text-3xl leading-tight" style="font-family: 'PT Serif', Georgia, serif; font-style: italic; letter-spacing: 0.5px;">MJ Cheezain</span>
+                    <span class="block text-gray-900 font-extrabold text-2xl" style="font-family: 'Poppins', sans-serif;">MJ Cheezain</span>
                     <div class="mt-1.5 w-12 h-[3px] rounded-full bg-white/60"></div>
                 </div>
             </div>

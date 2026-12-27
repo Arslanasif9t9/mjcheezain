@@ -120,7 +120,7 @@
                 
                 // HTML for a single vendor card
                 card.innerHTML = `
-                    <div class="relative h-28 sm:h-32 md:h-36 overflow-hidden bg-gray-50">
+                    <div class="relative overflow-hidden bg-gray-50" style="height: clamp(9rem, 36.6vw + 0.4rem, 18rem);">
                         <img src="${vendor.image_url}" alt="${vendor.name} store front" loading="lazy" onload="this.classList.add('is-loaded')"
                              class="fade-in-img w-full h-full object-cover transition duration-700 ease-in-out group-hover:scale-105 brightness-95">
                         
