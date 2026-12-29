@@ -133,6 +133,10 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/product/{id}', [HomeController::class, 'product']);
 Route::get('/vendor-products/{id}', [HomeController::class, 'vendorProducts']);
 
+Route::get('/vendor-store/{id}', function ($id) {
+    return view('vendor-store.show', ['vendorId' => $id]);
+})->name('vendor.store.show');
+
 // Footer pages go through the controller so the shared site header
 // gets the logged-in user's data (profile image, dashboard link).
 Route::get('/{page}', [HomeController::class, 'footerPage'])
@@ -214,6 +218,19 @@ Route::middleware(['auth'])->group(function () {
     });
 
 });
+
+// ============ TEMP: Store Builder (frontend preview only — no DB yet) ============
+Route::middleware(['auth'])->group(function () {
+    Route::get('/vendor/store-builder', function () {
+        return view('vendor.store-builder');
+    })->name('vendor.store.builder');
+
+    Route::get('/vendor-store/preview', function () {
+        return view('vendor-store.preview');
+    })->name('vendor.store.preview');
+});
+
+
 
 // customer Profile Image Routes
 Route::middleware(['auth'])->group(function () {

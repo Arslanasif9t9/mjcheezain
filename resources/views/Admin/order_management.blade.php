@@ -81,7 +81,7 @@
         <!-- Table -->
         <div class="bg-white rounded-2xl shadow-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-sm min-w-[900px]">
+                <table class="w-full text-sm min-w-[1050px]">
                     <thead>
                         <tr class="text-left text-[11px] uppercase tracking-wide text-gray-500 bg-[#FFF6F0]/70">
                             <th class="px-5 py-3.5">Order</th>
@@ -91,6 +91,7 @@
                             <th class="px-5 py-3.5 text-center">Qty</th>
                             <th class="px-5 py-3.5">Price</th>
                             <th class="px-5 py-3.5">Date</th>
+                            <th class="px-5 py-3.5">Payment</th>
                             <th class="px-5 py-3.5">Status</th>
                         </tr>
                     </thead>
@@ -116,6 +117,37 @@
                                 <td class="px-5 py-3.5 text-center text-gray-700">{{ $o->quantity }}</td>
                                 <td class="px-5 py-3.5 font-semibold text-gray-800 whitespace-nowrap">Rs. {{ number_format($o->price) }}</td>
                                 <td class="px-5 py-3.5 text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($o->created_at)->format('d M Y') }}</td>
+
+                                {{-- ===== PAYMENT + COD FEE BADGE ===== --}}
+                                <td class="px-5 py-3.5 whitespace-nowrap">
+                                    @if($o->payment_method === 'cod')
+                                        @php
+                                            $feeStatus = $o->cod_fee_status; // pending | collected | cancelled | null
+                                            $badgeMap = [
+                                                'collected' => ['bg' => 'bg-green-100',  'text' => 'text-green-700',  'icon' => 'fa-circle-check',  'label' => 'COD · Collected'],
+                                                'pending'   => ['bg' => 'bg-amber-100',  'text' => 'text-amber-700',  'icon' => 'fa-hourglass-half','label' => 'COD · Pending'],
+                                                'cancelled' => ['bg' => 'bg-gray-100',   'text' => 'text-gray-500',   'icon' => 'fa-ban',           'label' => 'COD · Cancelled'],
+                                            ];
+                                            $b = $badgeMap[$feeStatus] ?? ['bg' => 'bg-gray-100', 'text' => 'text-gray-600', 'icon' => 'fa-money-bill', 'label' => 'COD'];
+                                        @endphp
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $b['bg'] }} {{ $b['text'] }}">
+                                            <i class="fas {{ $b['icon'] }}"></i> {{ $b['label'] }}
+                                        </span>
+                                        @if($o->cod_admin_fee > 0)
+                                            <div class="text-[10px] text-red-500 font-semibold mt-0.5">+Rs. {{ number_format($o->cod_admin_fee, 0) }}</div>
+                                        @endif
+                                    @elseif($o->payment_method === 'credit_card')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">
+                                            <i class="fas fa-credit-card"></i> Online
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500">
+                                            {{ $o->payment_method ?? '—' }}
+                                        </span>
+                                    @endif
+                                </td>
+                                {{-- ===== /PAYMENT ===== --}}
+
                                 <td class="px-5 py-3.5">
                                     <select class="status-select text-xs font-semibold rounded-full px-3 py-1.5 border cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/40"
                                             data-cart-id="{{ $o->id }}" data-prev="{{ $st }}"
@@ -127,7 +159,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="px-5 py-12 text-center text-gray-400">
+                            <tr><td colspan="9" class="px-5 py-12 text-center text-gray-400">
                                 <i class="fas fa-inbox text-3xl mb-2 block text-gray-300"></i>No orders yet.
                             </td></tr>
                         @endforelse
@@ -193,6 +225,9 @@
             sel.closest('tr').dataset.status = next;
             paintSelect(sel);
             toast(res.message || 'Status updated.');
+            // Reload after a short delay so the COD fee badge (collected/pending) reflects the new state.
+            // Needed because fee sync happens server-side (see AdminOpsController::syncCodFeeStatus).
+            setTimeout(() => location.reload(), 800);
         } else {
             sel.value = prev;
             paintSelect(sel);

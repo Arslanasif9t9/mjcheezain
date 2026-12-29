@@ -33,6 +33,64 @@ class AdminOpsController extends Controller
         }
     }
 
+    /**
+     * Sync COD admin fee status with order fulfillment state.
+     *
+     * Rules:
+     *  - Only COD orders (orders.payment_method = 'cod') with an active fee row
+     *  - ALL cart items delivered  → fee becomes 'collected' (+ collected_at)
+     *  - ALL cart items cancelled  → fee becomes 'cancelled'
+     *  - Mixed states              → fee stays 'pending' (admin handles manually)
+     *  - Already collected/cancelled → no-op (idempotent)
+     */
+    private function syncCodFeeStatus($orderId)
+    {
+        try {
+            $order = DB::table('orders')->where('id', $orderId)->first();
+            if (!$order || $order->payment_method !== 'cod') {
+                return; // Not a COD order — nothing to sync
+            }
+
+            $feeRow = DB::table('cod_admin_fees')->where('order_id', $orderId)->first();
+            if (!$feeRow) {
+                return; // No fee record (legacy order before this feature)
+            }
+            if (in_array($feeRow->status, ['collected', 'cancelled'], true)) {
+                return; // Already in terminal state — idempotent
+            }
+
+            $statuses = DB::table('carts')->where('order_id', $orderId)->pluck('status')->toArray();
+            $total = count($statuses);
+            if ($total === 0) {
+                return;
+            }
+
+            $delivered = count(array_filter($statuses, fn($s) => $s === 'delivered'));
+            $cancelled = count(array_filter($statuses, fn($s) => $s === 'cancelled'));
+
+            if ($cancelled === $total) {
+                // Entire order cancelled — fee never materialises
+                DB::table('cod_admin_fees')->where('order_id', $orderId)->update([
+                    'status' => 'cancelled',
+                    'updated_at' => now(),
+                ]);
+                return;
+            }
+
+            if ($delivered === $total) {
+                // Entire order delivered — fee is now collected
+                DB::table('cod_admin_fees')->where('order_id', $orderId)->update([
+                    'status' => 'collected',
+                    'collected_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            // Mixed states (some delivered, some cancelled, some pending) → leave as-is
+        } catch (\Throwable $e) {
+            \Log::warning('COD fee sync failed for order ' . $orderId . ': ' . $e->getMessage());
+        }
+    }
+
     public function orders()
     {
         $rows = DB::table('carts as c')
@@ -43,11 +101,15 @@ class AdminOpsController extends Controller
             ->leftJoin('vendor_product_images as pi', function ($join) {
                 $join->on('pi.product_id', '=', 'p.id')->where('pi.is_primary', '=', 1);
             })
+            ->leftJoin('orders as o', 'c.order_id', '=', 'o.id')              // payment_method, cod_admin_fee
+            ->leftJoin('cod_admin_fees as cf', 'c.order_id', '=', 'cf.order_id') // COD fee status (pending/collected/cancelled)
             ->select(
                 'c.id', 'c.order_id', 'c.quantity', 'c.price', 'c.status', 'c.created_at',
                 'u.full_name as customer_name', 'u.email as customer_email',
                 'p.id as product_id', 'p.name as product_name', 'pi.image_path as product_image',
-                'v.full_name as vendor_name'
+                'v.full_name as vendor_name',
+                'o.payment_method', 'o.cod_admin_fee',
+                'cf.status as cod_fee_status'
             )
             ->orderByDesc('c.created_at')
             ->limit(300)
@@ -78,6 +140,10 @@ class AdminOpsController extends Controller
         if (!$cart) return response()->json(['success' => false, 'message' => 'Order item not found.'], 404);
 
         DB::table('carts')->where('id', $cart->id)->update(['status' => $request->status, 'updated_at' => now()]);
+
+        // Sync COD admin fee state (collected / cancelled / pending) with the
+        // new fulfillment state of the whole order. Safe no-op for non-COD.
+        $this->syncCodFeeStatus($cart->order_id);
 
         $product = DB::table('vendor_products')->where('id', $cart->product_id)->first();
         $label = ucwords($request->status);

@@ -132,20 +132,7 @@ class CartController extends Controller
             'single_buy' => true
         ]);
         // dd($temp);
-
         
-            
-        // Get updated cart count and total
-        // $cartData = $this->getCartData($userId, $sessionId);
-        
-        // return response()->json([
-        //     'success' => true,
-        //     'message' => 'Product added to cart successfully!',
-        //     'cart_count' => $cartData['count'],
-        //     'cart_total' => $cartData['total']
-        // ]);
-        
-
         $user = null;
         $profile = null;
         $dashboardPage = null;
@@ -219,8 +206,19 @@ class CartController extends Controller
         $shipping = $cartItems->isEmpty()
             ? 0
             : ($cartItems->contains(fn($item) => !$item->free_delivery) ? 300 : 0);
-        $tax = round($subtotal * config('shop.gst_rate'), 2); // $tax now means GST
+
+        // GST is disabled for now (future reserved). $tax is kept defined at 0
+        // so the checkout view never receives an undefined variable.
+        // Re-enable by un-commenting the calculation below when GST returns:
+        // $tax = round($subtotal * config('shop.gst_rate'), 2);
+        $tax = 0;
+
         $total = $subtotal + $shipping + $tax;
+
+        // COD admin fee is applied in CheckoutController::checkout(); this
+        // controller only prepares the base total for the view. The view
+        // adds the fee dynamically when COD is selected.
+        $codAdminFee = 100.00;
 
         if(!$user) {
             // Guest "Buy Now" — send to login, then return to this buy URL.
@@ -238,7 +236,8 @@ class CartController extends Controller
             'subtotal',
             'shipping',
             'tax',
-            'total'
+            'total',
+            'codAdminFee'
         ));
     }
 
@@ -307,9 +306,6 @@ class CartController extends Controller
         )
         ->whereNull('order_id')
         ->get();
-        // return response()->json([
-        //     'success' => $cartItems
-        // ]);
 
         if ($cartItems->isEmpty()) {
             return response()->json([
@@ -335,7 +331,14 @@ class CartController extends Controller
             return (bool) $item->free_delivery;
         });
         $shippingFee = $allFreeDelivery ? 0 : 300;
-        $gst = round($subtotal * config('shop.gst_rate'), 2);
+
+        // GST is disabled for now (future reserved). Response still includes a
+        // 'gst' key (hardcoded 0) so the frontend contract stays stable — any
+        // JS reading totals.gst keeps working with 0 until GST is re-enabled.
+        // Re-enable by un-commenting the calculation below when GST returns:
+        // $gst = round($subtotal * config('shop.gst_rate'), 2);
+        $gst = 0;
+
         $total = $subtotal + $gst + $shippingFee;
 
         return response()->json([

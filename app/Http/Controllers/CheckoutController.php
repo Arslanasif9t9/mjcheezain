@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
-    //
+    /** COD admin fee — Rs. 100 (added to total_amount on COD orders). */
+    const COD_ADMIN_FEE = 100.00;
+
     public function checkout()
     {
         // WhatsApp-only ordering: there is no working checkout to show, so send
@@ -24,28 +26,26 @@ class CheckoutController extends Controller
         $profile = null;
         $dashboardPage = null;
         $imgPath = 'img/default_profile.webp';
-        
+
         if (Auth::check()) {
             $user = Auth::user();
-            
+
             if ($user->type == 'vendor') {
                 $profile = $user->vendorProfile;
-                $imgPath = $profile && $profile->profile_picture 
-                ? "vendor/profile/{$profile->profile_picture}" 
+                $imgPath = $profile && $profile->profile_picture
+                ? "vendor/profile/{$profile->profile_picture}"
                 : "img/default_profile.webp";
                 $dashboardPage = route('vendor.dashboard');
             } else {
                 $profile = $user->customerProfile;
-                $imgPath = $profile && $profile->profile_image 
-                ? "customer/profile/{$profile->profile_image}" 
+                $imgPath = $profile && $profile->profile_image
+                ? "customer/profile/{$profile->profile_image}"
                 : "img/default_profile.webp";
-                // dd($profile->profile_image);  
                 $dashboardPage = route('customer.dashboard');
             }
         }
         $userId = $user->user_id ?? null;
         $sessionId = session()->getId();
-        // dd($user);
 
         // Get user addresses
         $addresses = DB::table('customer_addresses')
@@ -54,7 +54,6 @@ class CheckoutController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-            // dd($userId);
         // Get cart items with product details
         $cartItems = DB::table('carts as c')
             ->join('vendor_products as vp', 'c.product_id', '=', 'vp.id')
@@ -78,31 +77,30 @@ class CheckoutController extends Controller
                 'vpi.image_path as primary_image'
             )
             ->get();
-            // dd($cartItems);
 
         // Calculate totals
         $subtotal = $cartItems->sum(function($item) {
             return $item->cq * $item->price;
         });
 
-        // Shipping rule: flat Rs 300 per order (not per item/vendor — there is
-        // no per-vendor split anywhere else in this checkout flow, so we keep
-        // it a single order-level fee). If every item in the cart is marked
-        // free_delivery by its vendor, the whole order ships free (Rs 0). If
-        // even one item is NOT free-delivery, the full flat Rs 300 applies —
-        // it is not prorated per item.
+        // Shipping rule: flat Rs 300 per order — Rs 0 if every item in the cart
+        // is vendor-marked free_delivery.
         $shipping = $cartItems->isEmpty()
             ? 0
             : ($cartItems->contains(fn($item) => !$item->free_delivery) ? 300 : 0);
-        $tax = round($subtotal * config('shop.gst_rate'), 2); // GST
-        $total = $subtotal + $shipping + $tax;
-        // dd($cartItems);
 
-        if(!$user) {
+        // GST is disabled for now (future reserved). Keep $tax defined at 0 so the
+        // checkout view's GST line (currently HTML-commented) doesn't blow up.
+        // Re-enable by un-commenting the calculation below when it's time.
+        // $tax = round($subtotal * config('shop.gst_rate'), 2);
+        $tax = 0;
+
+        $total = $subtotal + $shipping + $tax;
+        $codAdminFee = self::COD_ADMIN_FEE;
+
+        if (!$user) {
             // Guest checkout isn't supported — send them to login and bring
-            // them back to checkout afterwards (relative URL, works on any domain).
-            // With customer sign-in switched off there IS no login page, so the
-            // cart (which carries the WhatsApp order button) is the right place.
+            // them back to checkout afterwards.
             if (!AccessControl::loginAllowed('customer')) {
                 return redirect('/cart');
             }
@@ -115,7 +113,8 @@ class CheckoutController extends Controller
             'subtotal',
             'shipping',
             'tax',
-            'total'
+            'total',
+            'codAdminFee'
         ));
     }
 
@@ -135,10 +134,9 @@ class CheckoutController extends Controller
         $user = Auth::user();
         $userId = $user->user_id;
 
-        // Owner has switched the site to WhatsApp-only ordering (admin Controls
-        // page) — block real order placement here, the single choke point both
-        // the cart-checkout AND buy-now flows go through. No orders/carts rows
-        // are touched.
+        // Owner has switched the site to WhatsApp-only ordering — block real
+        // order placement here, the single choke point both the cart-checkout
+        // AND buy-now flows go through.
         if (SiteSettings::get('whatsapp_buy_now_enabled', '0') === '1') {
             $pendingItems = DB::table('carts as c')
                 ->join('vendor_products as vp', 'c.product_id', '=', 'vp.id')
@@ -152,11 +150,11 @@ class CheckoutController extends Controller
             })->implode("\n");
 
             $wSub = $pendingItems->sum(fn($i) => $i->price * $i->quantity);
-            $wGst = round($wSub * config('shop.gst_rate'), 2);
+            // GST disabled — future reserved
+            // $wGst = round($wSub * config('shop.gst_rate'), 2);
             $message = "Hi! I want to order:\n\n" . ($lines ?: 'My cart items') .
                 "\n\nSubtotal: Rs. " . number_format($wSub) .
-                "\nGST (17%): Rs. " . number_format($wGst) .
-                "\nTotal: Rs. " . number_format($wSub + $wGst);
+                "\nTotal: Rs. " . number_format($wSub);
 
             return response()->json([
                 'success' => false,
@@ -172,16 +170,12 @@ class CheckoutController extends Controller
             ->count();
 
         // Real money math — mirrors the checkout view: flat Rs 300 shipping
-        // (Rs 0 if every cart item is vendor-marked free_delivery), tax 2.5%
-        // flat (money owed to the payment processor) for both the cart flow
-        // and the buy-now flow. No discount/coupon mechanism at checkout.
+        // (Rs 0 if every cart item is vendor-marked free_delivery).
         $subtotal = (float) DB::table('carts')
             ->where('user_id', $userId)
             ->whereNull('order_id')
             ->sum(DB::raw('price * quantity'));
 
-        // Same flat-per-order shipping rule as CheckoutController::checkout():
-        // Rs 300 unless every item in the cart has free_delivery = true.
         $hasPaidShippingItem = DB::table('carts as c')
             ->join('vendor_products as vp', 'c.product_id', '=', 'vp.id')
             ->where('c.user_id', $userId)
@@ -191,8 +185,17 @@ class CheckoutController extends Controller
             })
             ->exists();
         $shipping = $hasPaidShippingItem ? 300 : 0;
-        $gst = round($subtotal * config('shop.gst_rate'), 2);
-        $totalAmount = round($subtotal + $shipping + $gst, 2);
+
+        // GST disabled — future reserved
+        // $gst = round($subtotal * config('shop.gst_rate'), 2);
+        $gst = 0;
+
+        // Payment method + COD admin fee
+        $paymentMethod = $request->input('payment_method', 'cod');
+        $codFee = ($paymentMethod === 'cod') ? self::COD_ADMIN_FEE : 0.00;
+
+        // Total = subtotal + shipping + gst(0) + codFee (if COD)
+        $totalAmount = round($subtotal + $shipping + $gst + $codFee, 2);
 
         $orderId = DB::table('orders')->insertGetId([
             'user_id' => $userId,
@@ -200,17 +203,29 @@ class CheckoutController extends Controller
             'subtotal' => round($subtotal, 2),
             'delivery_charges' => $shipping,
             'total_amount' => $totalAmount,
-            'payment_method' => $request->input('payment_method', 'cod'),
+            'payment_method' => $paymentMethod,
+            'cod_admin_fee' => $codFee,
             'order_date' => now(),
             'updated_at' => now()
         ]);
 
-        // Then update
-        $updatedCount = DB::table('carts')
+        // COD admin fee — separate accounting record for admin dashboard
+        if ($codFee > 0) {
+            DB::table('cod_admin_fees')->insert([
+                'order_id' => $orderId,
+                'user_id' => $userId,
+                'amount' => $codFee,
+                'status' => 'pending',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // Then update carts -> attach to order
+        DB::table('carts')
             ->where('user_id', $userId)
             ->whereNull('order_id')
             ->update(['order_id' => $orderId]);
-
 
         DB::table('notifications')
             ->insert([
@@ -231,8 +246,7 @@ class CheckoutController extends Controller
             ->pluck('product_id')
             ->toArray();
 
-        // Map each ordered product to the vendor who actually owns it, so each
-        // vendor is notified ONLY about their own products (not every product).
+        // Map each ordered product to the vendor who actually owns it
         $orderedProducts = DB::table('vendor_products')
             ->whereIn('id', $productIds)
             ->select('id', 'user_id', 'name')
@@ -241,7 +255,7 @@ class CheckoutController extends Controller
         $notificationData = [];
         foreach ($orderedProducts as $vp) {
             $notificationData[] = [
-                'user_id' => $vp->user_id,          // owner of THIS product
+                'user_id' => $vp->user_id,
                 'title' => "Order Received",
                 'message' => "You have a new order for: " . ($vp->name ?: "PRD-{$vp->id}"),
                 'type' => "order",
@@ -253,7 +267,6 @@ class CheckoutController extends Controller
             ];
         }
 
-        // Insert all notifications at once
         if (!empty($notificationData)) {
             DB::table('notifications')->insert($notificationData);
         }

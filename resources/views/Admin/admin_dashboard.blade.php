@@ -29,6 +29,14 @@
             font-size: 1.1rem; flex-shrink: 0;
         }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
+        /* COD Admin Fees section - highlighted with subtle pink wash */
+        .cod-section {
+            background: linear-gradient(135deg, #FFF6F0 0%, #FDEFF5 100%);
+            border-radius: 1.25rem;
+            border: 1px solid #FBD5E1;
+            padding: 1.25rem;
+            box-shadow: 0 8px 24px rgba(232, 93, 133, 0.10);
+        }
     </style>
 </head>
 
@@ -106,6 +114,55 @@
                     <div>
                         <div class="text-xs text-gray-500 font-medium">Pending Products</div>
                         <div class="text-xl font-bold text-gray-900">{{ $pending_products }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- COD ADMIN FEES — Dedicated accounting section (admin-only) -->
+            <!-- ============================================================ -->
+            <div class="cod-section">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white brand-gradient">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </span>
+                            COD Admin Fees
+                        </h2>
+                        <p class="text-xs text-gray-500 mt-0.5 ml-11">Rs. 100 per COD order — dedicated accounting (separate from sales)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Total COD Fees (all-time, excluding cancelled) -->
+                    <div class="bg-white rounded-2xl border border-pink-100 p-4 flex items-center gap-4" style="box-shadow: 0 4px 14px rgba(232,93,133,.06);">
+                        <div class="stat-icon brand-gradient text-white"><i class="fa-solid fa-coins"></i></div>
+                        <div class="min-w-0">
+                            <div class="text-xs text-gray-500 font-medium">Total COD Fees</div>
+                            <div class="text-xl font-bold text-gray-900">Rs. {{ number_format($cod_fee_total) }}</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">All-time (excl. cancelled)</div>
+                        </div>
+                    </div>
+
+                    <!-- Collected (order delivered) -->
+                    <div class="bg-white rounded-2xl border border-green-100 p-4 flex items-center gap-4" style="box-shadow: 0 4px 14px rgba(34,197,94,.06);">
+                        <div class="stat-icon bg-green-50 text-green-600"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="min-w-0">
+                            <div class="text-xs text-gray-500 font-medium">Collected</div>
+                            <div class="text-xl font-bold text-green-600">Rs. {{ number_format($cod_fee_collected) }}</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">Order delivered</div>
+                        </div>
+                    </div>
+
+                    <!-- Pending (order not yet delivered) -->
+                    <div class="bg-white rounded-2xl border border-amber-100 p-4 flex items-center gap-4" style="box-shadow: 0 4px 14px rgba(245,158,11,.06);">
+                        <div class="stat-icon bg-amber-50 text-amber-500"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="min-w-0">
+                            <div class="text-xs text-gray-500 font-medium">Pending</div>
+                            <div class="text-xl font-bold text-amber-600">Rs. {{ number_format($cod_fee_pending) }}</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">{{ $cod_fee_pending_count }} order{{ $cod_fee_pending_count == 1 ? '' : 's' }} awaiting delivery</div>
+                        </div>
                     </div>
                 </div>
             </div>

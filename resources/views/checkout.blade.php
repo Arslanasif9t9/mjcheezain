@@ -447,7 +447,7 @@
                             </a>
                             <button type="submit" class="text-white px-8 py-3 rounded-full font-bold text-sm sm:text-base transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 w-full sm:w-auto" style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%); box-shadow: 0 6px 18px rgba(255, 125, 160, 0.35);">
                                 <i class="fas fa-lock text-xs"></i>
-                                <span>Pay Rs. {{ number_format($total, 2) }}</span>
+                                <span id="payBtnAmount">Pay Rs. {{ number_format($total, 2) }}</span>
                             </button>
                         </div>
                     </form>
@@ -499,14 +499,21 @@
                                     <span class="text-gray-800 font-medium">Rs. {{ number_format($shipping, 2) }}</span>
                                 @endif
                             </div>
-                            <!-- <div class="flex justify-between">
+                            <!-- COD Admin Fee — hidden by default; JS shows it when COD is selected -->
+                            <div class="flex justify-between hidden" id="codFeeSummaryLine">
+                                <span class="text-gray-500">COD Admin Fee</span>
+                                <span class="text-red-500 font-medium">+Rs. {{ number_format($codAdminFee, 2) }}</span>
+                            </div>
+                            <!-- GST line — disabled for now (future reserved). Re-enable when GST returns.
+                            <div class="flex justify-between">
                                 <span class="text-gray-500">GST (17%)</span>
                                 <span class="text-gray-800 font-medium">Rs. {{ number_format($tax, 2) }}</span>
-                            </div> -->
+                            </div>
+                            -->
                             <div class="border-t border-pink-50 pt-2.5">
                                 <div class="flex justify-between text-base font-bold">
                                     <span class="text-gray-800">Total</span>
-                                    <span class="text-primary">Rs. {{ number_format($total, 2) }}</span>
+                                    <span class="text-primary" id="orderSummaryTotal">Rs. {{ number_format($total, 2) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -649,6 +656,33 @@
     <script src="{{ asset('js/search.js') }}?v={{ @filemtime(public_path('js/search.js')) ?: 1 }}"></script>
     <script>
         const CK_CSRF = '{{ csrf_token() }}';
+
+        /* ============================================================
+           TOTALS — COD ADMIN FEE SUPPORT
+           ============================================================ */
+        const CK_BASE_TOTAL = {{ (float) $total }};
+        const CK_COD_FEE    = {{ (float) $codAdminFee }};
+
+        function ckFormatRs(n) {
+            return Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function ckUpdateTotalsForPayment(isCod) {
+            const grandTotal = CK_BASE_TOTAL + (isCod ? CK_COD_FEE : 0);
+            const formatted  = 'Rs. ' + ckFormatRs(grandTotal);
+
+            // Pay button label
+            const payBtn = document.getElementById('payBtnAmount');
+            if (payBtn) payBtn.textContent = 'Pay ' + formatted;
+
+            // Order Summary total
+            const sumTotal = document.getElementById('orderSummaryTotal');
+            if (sumTotal) sumTotal.textContent = formatted;
+
+            // COD fee line (only visible on COD)
+            const codLine = document.getElementById('codFeeSummaryLine');
+            if (codLine) codLine.classList.toggle('hidden', !isCod);
+        }
 
         /* ============================================================
            LOCATION SELECTOR
@@ -930,6 +964,7 @@
                 codFeeBadge.classList.toggle('ring-2', !!isCod);
                 codFeeBadge.classList.toggle('ring-red-300', !!isCod);
             }
+            ckUpdateTotalsForPayment(!!isCod);
         }
 
         function handleCodIntent(e) {

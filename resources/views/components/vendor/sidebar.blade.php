@@ -82,6 +82,9 @@
             <a href="{{ route('vendor.profile') }}" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-pink-50 hover:text-gray-900 transition-all duration-200">
                 <i class="fa-solid fa-user w-5 text-center"></i> Profile
             </a>
+            <a href="{{ route('vendor.store.builder') }}" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-pink-50 hover:text-gray-900 transition-all duration-200">
+                <i class="fa-solid fa-palette w-5 text-center"></i> Store Builder
+            </a>
         </nav>
 
         <!-- Footer Action -->
@@ -131,7 +134,8 @@
             'Replacements': 'vendor/replacements',
             'Returns': 'vendor/returns',
             'Notifications': 'vendor/notifications',
-            'Profile': 'vendor/profile'
+            'Profile': 'vendor/profile',
+            'Store Builder': 'vendor/store-builder'
         };
         document.querySelectorAll('nav a.nav-link').forEach(link => {
             if (pageMap[page] && link.href.includes(pageMap[page])) {

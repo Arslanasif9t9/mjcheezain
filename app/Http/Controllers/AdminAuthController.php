@@ -112,6 +112,25 @@ class AdminAuthController extends Controller
                         ->where('position', 'pending')
                         ->count();
 
+        // ============================================================
+        // COD Admin Fees — alag accounting (Rs.100 per COD order)
+        // ============================================================
+        $codFeeTotal = (float) DB::table('cod_admin_fees')
+                        ->where('status', '!=', 'cancelled')
+                        ->sum('amount');
+
+        $codFeeCollected = (float) DB::table('cod_admin_fees')
+                        ->where('status', 'collected')
+                        ->sum('amount');
+
+        $codFeePending = (float) DB::table('cod_admin_fees')
+                        ->where('status', 'pending')
+                        ->sum('amount');
+
+        $codFeePendingCount = DB::table('cod_admin_fees')
+                        ->where('status', 'pending')
+                        ->count();
+
         return view('Admin/admin_dashboard', [
             'total_users' => $totalUsers,
             'active_users' => $activeUsers,
@@ -124,6 +143,11 @@ class AdminAuthController extends Controller
             'total_sales' => $totalSales,
             'pending_withdrawals' => $pendingWithdrawals,
             'pending_products' => $pendingProducts,
+            // COD admin fees
+            'cod_fee_total' => $codFeeTotal,
+            'cod_fee_collected' => $codFeeCollected,
+            'cod_fee_pending' => $codFeePending,
+            'cod_fee_pending_count' => $codFeePendingCount,
         ]);
     }
 
