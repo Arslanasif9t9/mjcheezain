@@ -16,15 +16,8 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        primary: '#E85D85',
-                        brand: '#E85D85',
-                        brandlight: '#FF7DA0',
-                        brandwarm: '#FFC275',
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                    },
+                    colors: { primary: '#E85D85', brand: '#E85D85', brandlight: '#FF7DA0', brandwarm: '#FFC275' },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
                     boxShadow: {
                         card: '0 8px 24px rgba(232,93,133,.08)',
                         cardlg: '0 16px 40px rgba(232,93,133,.12)',
@@ -36,36 +29,78 @@
 
     <style>
         body { font-family: 'Poppins', sans-serif; }
+        .brand-gradient { background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%); }
+        .brand-gradient-soft { background: linear-gradient(135deg, #FFF6F0 0%, #FDEFF5 100%); }
 
-        .brand-gradient {
-            background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);
-        }
-        .brand-gradient-soft {
-            background: linear-gradient(135deg, #FFF6F0 0%, #FDEFF5 100%);
-        }
-
+        /* Hero overlay: top-darkened for transparent header readability + right-light for image visibility */
         .hero-overlay {
-            background: linear-gradient(
-                105deg,
-                rgba(17, 24, 39, 0.78) 0%,
-                rgba(17, 24, 39, 0.45) 45%,
-                rgba(17, 24, 39, 0.10) 100%
-            );
+            background:
+                linear-gradient(to bottom, rgba(17,24,39,0.55) 0%, rgba(17,24,39,0) 35%),
+                linear-gradient(105deg, rgba(17,24,39,0.78) 0%, rgba(17,24,39,0.45) 45%, rgba(17,24,39,0.10) 100%);
         }
 
-        /* hide horizontal scrollbar on products row */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ============ TRANSPARENT HEADER (turns white on scroll) ============ */
+        .store-header {
+            background: transparent;
+            border-bottom: 1px solid transparent;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .store-header.is-scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom-color: #FDE7EE;
+            box-shadow: 0 4px 20px rgba(232, 93, 133, 0.08);
+        }
+
+        /* Default (scrolled) state colors */
+        .store-header .sh-store-name { color: #111827; transition: color 0.3s; }
+        .store-header .sh-store-tagline { color: #9ca3af; transition: color 0.3s; }
+        .store-header .sh-nav-link { color: #4b5563; transition: all 0.2s; }
+        .store-header .sh-nav-link:hover { color: #E85D85; background: #fdf2f8; }
+        .store-header .sh-logo-box { background: linear-gradient(115deg, #FF7DA0, #FFC275); color: #fff; transition: all 0.3s; }
+        .store-header .sh-back-btn { color: #E85D85; background: #fdf2f8; border: 1px solid #fce7f3; transition: all 0.3s; }
+        .store-header .sh-back-btn:hover { background: #fce7f3; }
+        .store-header .sh-mobile-btn { color: #6b7280; background: #fff; border: 1px solid #fce7f3; transition: all 0.3s; }
+        .store-header .sh-mobile-btn:hover { color: #E85D85; border-color: #fbcfe8; }
+
+        /* Transparent state overrides */
+        .store-header:not(.is-scrolled) .sh-store-name { color: #fff; }
+        .store-header:not(.is-scrolled) .sh-store-tagline { color: rgba(255, 255, 255, 0.75); }
+        .store-header:not(.is-scrolled) .sh-nav-link { color: rgba(255, 255, 255, 0.9); }
+        .store-header:not(.is-scrolled) .sh-nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.15); }
+        .store-header:not(.is-scrolled) .sh-logo-box {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .store-header:not(.is-scrolled) .sh-back-btn {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .store-header:not(.is-scrolled) .sh-back-btn:hover { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        .store-header:not(.is-scrolled) .sh-mobile-btn {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .store-header:not(.is-scrolled) .sh-mobile-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
     </style>
 </head>
 
 <body class="bg-[#FFF6F0] text-gray-800 antialiased">
 
 @php
-    /* ============================================================
-       DUMMY DATA — sirf frontend preview ke liye.
-       Backend ready hone par yeh block controller se replace hoga.
-       ============================================================ */
     $vendorId = $vendorId ?? 107;
 
     $vendor = [
@@ -99,7 +134,6 @@
 
         'rating_breakdown' => [5 => 70, 4 => 20, 3 => 6, 2 => 3, 1 => 1],
 
-        // Last 5 reviews — different products ke liye
         'reviews' => [
             ['name' => 'Ayesha K.', 'rating' => 5, 'date' => '12 Dec 2026', 'product' => 'Embroidered Lawn Suit', 'comment' => 'Fabric quality is excellent and the embroidery is even better than the pictures. Delivery was quick too.'],
             ['name' => 'Fatima R.', 'rating' => 5, 'date' => '28 Nov 2026', 'product' => 'Luxury Formal Kaftan', 'comment' => 'Ordered for a wedding and received so many compliments. The finishing is beautiful and true to size.'],
@@ -108,7 +142,6 @@
             ['name' => 'Mariam A.', 'rating' => 5, 'date' => '22 Oct 2026', 'product' => 'Velvet Shawl', 'comment' => 'The velvet is soft and the border work is stunning. Packaging was also very nice.'],
         ],
 
-        // Max 5 FAQs
         'faqs' => [
             ['q' => 'How long does delivery take?', 'a' => 'Orders are dispatched within 2–3 working days. Delivery across Pakistan usually takes 3–5 working days after dispatch.'],
             ['q' => 'Do you accept returns or exchanges?', 'a' => 'Yes — unworn items with original packaging can be returned within 7 days of delivery. Please see the platform return policy for details.'],
@@ -123,64 +156,55 @@
         ->take(2)
         ->implode('');
 
-    // Reviews: only first 5, and enforce unique product names where possible
     $reviewsLimited = collect($vendor['reviews'])->take(5);
-
-    // FAQs: max 5
     $faqsLimited = array_slice($vendor['faqs'], 0, 5);
 @endphp
 
-{{-- ============================================================
-     STORE HEADER / NAVBAR — fixed design
-     ============================================================ --}}
-<header id="storeHeader" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-pink-100 transition-shadow duration-300">
+{{-- ============ HEADER (fixed, transparent over hero) ============ --}}
+<header id="storeHeader" class="fixed top-0 inset-x-0 z-50 store-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 md:h-[72px] gap-3">
 
-            {{-- Left: logo + store name --}}
             <a href="#top" class="flex items-center gap-3 min-w-0">
                 @if(!empty($vendor['logo']))
-                    <img src="{{ $vendor['logo'] }}" alt="{{ $vendor['name'] }}" class="w-10 h-10 md:w-11 md:h-11 rounded-xl object-cover border border-pink-100">
+                    <img src="{{ $vendor['logo'] }}" alt="{{ $vendor['name'] }}" class="w-10 h-10 md:w-11 md:h-11 rounded-xl object-cover border border-white/30">
                 @else
-                    <span class="w-10 h-10 md:w-11 md:h-11 rounded-xl brand-gradient text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-card">
+                    <span class="sh-logo-box w-10 h-10 md:w-11 md:h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 shadow-card">
                         {{ $initials }}
                     </span>
                 @endif
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="font-bold text-gray-900 text-sm md:text-base truncate">{{ $vendor['name'] }}</span>
+                        <span class="sh-store-name font-bold text-sm md:text-base truncate">{{ $vendor['name'] }}</span>
                         @if($vendor['verified'])
                             <i class="fas fa-circle-check text-[#E85D85] text-xs" title="Verified vendor"></i>
                         @endif
                     </div>
-                    <div class="text-[11px] text-gray-400 truncate">{{ $vendor['tagline'] }}</div>
+                    <div class="sh-store-tagline text-[11px] truncate">{{ $vendor['tagline'] }}</div>
                 </div>
             </a>
 
-            {{-- Center: desktop nav --}}
             <nav class="hidden lg:flex items-center gap-1">
-                <a href="#about" class="px-3.5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-[#E85D85] hover:bg-pink-50 transition">About</a>
-                <a href="#products" class="px-3.5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-[#E85D85] hover:bg-pink-50 transition">Products</a>
-                <a href="#reviews" class="px-3.5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-[#E85D85] hover:bg-pink-50 transition">Reviews</a>
-                <a href="#faqs" class="px-3.5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-[#E85D85] hover:bg-pink-50 transition">FAQs</a>
+                <a href="#about" class="sh-nav-link px-3.5 py-2 rounded-full text-sm font-medium transition">About</a>
+                <a href="#products" class="sh-nav-link px-3.5 py-2 rounded-full text-sm font-medium transition">Products</a>
+                <a href="#reviews" class="sh-nav-link px-3.5 py-2 rounded-full text-sm font-medium transition">Reviews</a>
+                <a href="#faqs" class="sh-nav-link px-3.5 py-2 rounded-full text-sm font-medium transition">FAQs</a>
             </nav>
 
-            {{-- Right: back to marketplace + mobile menu --}}
             <div class="flex items-center gap-2">
-                <a href="/" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-semibold text-[#E85D85] bg-pink-50 hover:bg-pink-100 border border-pink-100 transition">
+                <a href="/" class="sh-back-btn hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition">
                     <i class="fas fa-arrow-left text-[11px]"></i>
                     <span>Back to MJ Cheezain</span>
                 </a>
 
                 <button id="mobileMenuBtn" type="button"
-                        class="lg:hidden w-10 h-10 rounded-xl border border-pink-100 bg-white text-gray-600 hover:text-[#E85D85] hover:border-pink-200 flex items-center justify-center"
+                        class="sh-mobile-btn lg:hidden w-10 h-10 rounded-xl flex items-center justify-center"
                         aria-label="Open menu" aria-expanded="false">
                     <i class="fas fa-bars text-sm"></i>
                 </button>
             </div>
         </div>
 
-        {{-- Mobile menu --}}
         <div id="mobileMenu" class="hidden lg:hidden pb-4">
             <div class="bg-white rounded-2xl border border-pink-100 shadow-card p-2 space-y-1">
                 <a href="#about" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-pink-50 hover:text-[#E85D85]">About Store</a>
@@ -198,16 +222,14 @@
 
 <main id="top">
 
-    {{-- ============================================================
-         HERO — vendor image + text
-         ============================================================ --}}
+    {{-- ============ HERO — starts at top, header overlays ============ --}}
     <section class="relative overflow-hidden">
         <div class="relative min-h-[420px] md:min-h-[540px] flex items-end md:items-center">
             <img src="{{ $vendor['hero_image'] }}" alt="{{ $vendor['name'] }} hero"
                  class="absolute inset-0 w-full h-full object-cover" loading="eager">
             <div class="absolute inset-0 hero-overlay"></div>
 
-            <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 md:pt-32 pb-12 md:pb-20">
                 <div class="max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[11px] font-semibold mb-4">
                         <i class="fas fa-store text-[10px]"></i>
@@ -251,14 +273,11 @@
         </div>
     </section>
 
-    {{-- ============================================================
-         ABOUT STORE — vendor text + store card
-         ============================================================ --}}
+    {{-- ============ ABOUT ============ --}}
     <section id="about" class="scroll-mt-24 py-12 md:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-10 items-start">
 
-                {{-- Left: about text --}}
                 <div class="bg-white rounded-3xl border border-pink-100 p-6 md:p-8 shadow-card">
                     <div class="flex items-center gap-2 mb-3">
                         <span class="w-8 h-8 rounded-xl brand-gradient text-white flex items-center justify-center text-xs">
@@ -283,7 +302,6 @@
                     </div>
                 </div>
 
-                {{-- Right: store card --}}
                 <div class="brand-gradient-soft rounded-3xl border border-pink-100 p-6 md:p-7 shadow-card">
                     <div class="flex items-center gap-3 mb-5">
                         @if(!empty($vendor['logo']))
@@ -328,12 +346,10 @@
         </div>
     </section>
 
-    {{-- ============================================================
-         PRODUCTS — horizontal scroll row (5 in one line desktop)
-         ============================================================ --}}
-    <section id="products" class="scroll-mt-24 pb-12 md:pb-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
+    {{-- ============ PRODUCTS — horizontal scroll row (same structure as category.blade.php) ============ --}}
+    <section id="products" class="scroll-mt-24 pb-12 md:pb-16 relative">
+        <div class="px-2 sm:px-6 lg:px-8 max-w-full mx-auto relative">
+            <div class="mb-6 sm:mb-8 px-2 sm:px-0 flex items-end justify-between gap-3">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-[#E85D85] bg-pink-50 border border-pink-100 px-3 py-1 rounded-full">Store Products</span>
                     <h2 class="text-xl md:text-2xl font-bold text-gray-900 mt-2">Shop from {{ $vendor['name'] }}</h2>
@@ -345,53 +361,51 @@
                 </a>
             </div>
 
-            {{-- Horizontal scroll row: 5 visible on desktop, snap-scroll on mobile --}}
             <div class="relative">
-                <div id="productsRow"
-                     class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 no-scrollbar
-                            -mx-4 px-4 sm:mx-0 sm:px-0">
-                    @foreach($vendor['products'] as $product)
-                        <a href="/product/{{ $product['id'] }}"
-                           class="snap-start group bg-white rounded-2xl border border-pink-100 overflow-hidden shadow-card hover:shadow-cardlg hover:-translate-y-1 transition-all duration-300
-                                  flex-shrink-0
-                                  w-[72%] sm:w-[46%] md:w-[31%] lg:w-[calc(20%-0.8rem)]">
+                <button id="productsRowScrollLeft" class="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white shadow-md rounded-full p-2 z-10 hidden" aria-label="Scroll left">&#10094;</button>
+                <button id="productsRowScrollRight" class="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white shadow-md rounded-full p-2 z-10 hidden" aria-label="Scroll right">&#10095;</button>
 
-                            <div class="relative aspect-square overflow-hidden bg-gray-100">
-                                <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                     loading="lazy">
-                                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-bold text-[#E85D85] border border-pink-100">
-                                    {{ $vendor['name'] }}
-                                </span>
-                            </div>
-
-                            <div class="p-3.5">
-                                <h3 class="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#E85D85] transition-colors">
-                                    {{ $product['name'] }}
-                                </h3>
-
-                                <div class="flex items-center gap-1 mt-1.5">
-                                    <i class="fas fa-star text-amber-400 text-[10px]"></i>
-                                    <span class="text-[11px] font-semibold text-gray-600">{{ number_format($product['rating'], 1) }}</span>
-                                    <span class="text-[10px] text-gray-400">({{ $product['reviews'] }})</span>
-                                </div>
-
-                                <div class="flex items-center justify-between mt-2.5">
-                                    <span class="text-sm font-extrabold text-gray-900">Rs. {{ number_format($product['price']) }}</span>
-                                    <span class="w-8 h-8 rounded-full bg-pink-50 text-[#E85D85] flex items-center justify-center group-hover:brand-gradient group-hover:text-white transition">
-                                        <i class="fas fa-arrow-right text-[10px]"></i>
+                <div id="productsRowWrapper" class="overflow-x-auto scroll-smooth no-scrollbar snap-x snap-mandatory pb-2">
+                    <div id="productsRow" class="flex gap-2 sm:gap-6 w-max">
+                        @foreach($vendor['products'] as $product)
+                            <a href="/product/{{ $product['id'] }}"
+                               class="snap-start group bg-white rounded-2xl border border-pink-100 overflow-hidden shadow-card hover:shadow-cardlg hover:-translate-y-1 transition-all duration-300
+                                      flex-shrink-0 w-[55vw] sm:w-60 md:w-72">
+                                <div class="relative aspect-[16/10] bg-gray-50 overflow-hidden">
+                                    <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                         loading="lazy">
+                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-bold text-[#E85D85] border border-pink-100">
+                                        {{ $vendor['name'] }}
                                     </span>
                                 </div>
-                            </div>
-                        </a>
-                    @endforeach
+                                <div class="px-3.5 pt-3 sm:px-4 sm:pt-3.5">
+                                    <h3 class="text-[15px] sm:text-lg font-bold text-gray-900 truncate leading-snug m-0 group-hover:text-[#E85D85] transition-colors">
+                                        {{ $product['name'] }}
+                                    </h3>
+                                    <p class="flex items-center gap-1 text-xs sm:text-sm text-gray-400 mt-1 mb-0 truncate">
+                                        <span class="truncate">Fashion</span>
+                                        <span class="flex-shrink-0">&nbsp;•&nbsp;<span class="text-yellow-400">★</span> {{ number_format($product['rating'], 1) }}</span>
+                                    </p>
+                                    <div class="flex items-baseline gap-1.5 mt-1.5 flex-wrap">
+                                        <span class="text-base sm:text-lg font-extrabold text-gray-900 whitespace-nowrap">Rs. {{ number_format($product['price']) }}</span>
+                                    </div>
+                                </div>
+                                <div class="px-3.5 pb-3.5 pt-2.5 sm:px-4 sm:pb-4 mt-auto">
+                                    <button onclick="window.location.href='/product/{{ $product['id'] }}'"
+                                            class="w-full py-2 sm:py-2.5 text-[11px] sm:text-sm font-semibold text-white rounded-full transition duration-200 hover:opacity-90 active:scale-[0.98]"
+                                            style="background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%); box-shadow: 0 4px 12px rgba(255, 125, 160, 0.35);">
+                                        Quick View
+                                    </button>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
 
-                {{-- subtle right fade edge hint (desktop) --}}
                 <div class="pointer-events-none absolute top-0 right-0 bottom-3 w-12 bg-gradient-to-l from-[#FFF6F0] to-transparent hidden lg:block"></div>
             </div>
 
-            {{-- Mobile / small screens "view all" button --}}
             <div class="mt-4 text-center sm:hidden">
                 <a href="/vendor-products/{{ $vendor['id'] }}"
                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-[#E85D85] bg-pink-50 border border-pink-100 hover:bg-pink-100 transition">
@@ -401,22 +415,16 @@
         </div>
     </section>
 
-    {{-- ============================================================
-         REVIEWS — last 5 reviews, different products (auto)
-         ============================================================ --}}
+    {{-- ============ REVIEWS — last 5 ============ --}}
     <section id="reviews" class="scroll-mt-24 pb-12 md:pb-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#E85D85] bg-pink-50 border border-pink-100 px-3 py-1 rounded-full">Store Reviews</span>
-                    <h2 class="text-xl md:text-2xl font-bold text-gray-900 mt-2">What customers are saying</h2>
-                    <p class="text-xs md:text-sm text-gray-500 mt-1">Latest 5 reviews from verified orders — vendor cannot add, edit, or delete them.</p>
-                </div>
+            <div class="mb-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#E85D85] bg-pink-50 border border-pink-100 px-3 py-1 rounded-full">Store Reviews</span>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 mt-2">What customers are saying</h2>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Latest 5 reviews from verified orders — vendor cannot add, edit, or delete them.</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.8fr] gap-6 items-start">
-
-                {{-- Summary card — sticky on desktop so it never leaves an empty gap --}}
                 <div class="bg-white rounded-3xl border border-pink-100 p-6 shadow-card lg:sticky lg:top-24">
                     <div class="text-center">
                         <div class="text-4xl font-extrabold text-gray-900">{{ number_format($vendor['rating'], 1) }}</div>
@@ -427,7 +435,6 @@
                         </div>
                         <div class="text-xs text-gray-500 mt-1.5">Based on {{ number_format($vendor['review_count']) }} reviews</div>
                     </div>
-
                     <div class="mt-5 space-y-2">
                         @foreach($vendor['rating_breakdown'] as $star => $percent)
                             <div class="flex items-center gap-2">
@@ -440,14 +447,12 @@
                             </div>
                         @endforeach
                     </div>
-
                     <div class="mt-5 p-3 rounded-2xl bg-pink-50/60 border border-pink-100 text-[11px] text-gray-600 leading-relaxed">
                         <i class="fas fa-circle-info text-[#E85D85] mr-1"></i>
                         Reviews are collected automatically from delivered orders. The vendor cannot modify them.
                     </div>
                 </div>
 
-                {{-- Review cards — last 5 --}}
                 <div class="space-y-3">
                     @foreach($reviewsLimited as $review)
                         <div class="bg-white rounded-2xl border border-pink-100 p-4 md:p-5 shadow-card">
@@ -467,14 +472,9 @@
                                     @endfor
                                 </div>
                             </div>
-
-                            <div class="mt-3 text-[13px] text-gray-600 leading-relaxed">
-                                {{ $review['comment'] }}
-                            </div>
-
+                            <div class="mt-3 text-[13px] text-gray-600 leading-relaxed">{{ $review['comment'] }}</div>
                             <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-100 text-[10px] font-semibold text-gray-500">
-                                <i class="fas fa-box text-[9px]"></i>
-                                {{ $review['product'] }}
+                                <i class="fas fa-box text-[9px]"></i> {{ $review['product'] }}
                             </div>
                         </div>
                     @endforeach
@@ -483,9 +483,7 @@
         </div>
     </section>
 
-    {{-- ============================================================
-         FAQs — max 5, vendor-added
-         ============================================================ --}}
+    {{-- ============ FAQS — max 5 ============ --}}
     <section id="faqs" class="scroll-mt-24 pb-12 md:pb-16">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-6">
@@ -493,7 +491,6 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-900 mt-2">Frequently asked questions</h2>
                 <p class="text-xs md:text-sm text-gray-500 mt-1">Answers added by the store owner — max 5 FAQs.</p>
             </div>
-
             <div class="space-y-3">
                 @foreach($faqsLimited as $index => $faq)
                     <div class="bg-white rounded-2xl border border-pink-100 shadow-card overflow-hidden">
@@ -517,9 +514,7 @@
         </div>
     </section>
 
-    {{-- ============================================================
-         PLATFORM CTA — fixed, not vendor controlled
-         ============================================================ --}}
+    {{-- ============ PLATFORM CTA ============ --}}
     <section class="pb-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl brand-gradient p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-cardlg">
@@ -530,28 +525,34 @@
                 </div>
                 <a href="/vendor-zone"
                    class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#E85D85] text-sm font-bold hover:bg-pink-50 transition shrink-0">
-                    <i class="fas fa-store text-xs"></i>
-                    Open your store
+                    <i class="fas fa-store text-xs"></i> Open your store
                 </a>
             </div>
         </div>
     </section>
 </main>
 
-{{-- Platform footer — fixed, vendor does not control it --}}
 <x-footer />
 
 <script>
-    /* Mobile menu toggle */
+    /* Scroll detection — transparent → white header */
+    const storeHeader = document.getElementById('storeHeader');
+    if (storeHeader) {
+        const updateHeader = () => {
+            storeHeader.classList.toggle('is-scrolled', window.scrollY > 40);
+        };
+        window.addEventListener('scroll', updateHeader, { passive: true });
+        updateHeader();
+    }
+
+    /* Mobile menu */
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
-
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', function () {
             const isHidden = mobileMenu.classList.toggle('hidden');
             mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
         });
-
         document.querySelectorAll('#mobileMenu a').forEach(function (link) {
             link.addEventListener('click', function () {
                 mobileMenu.classList.add('hidden');
@@ -560,26 +561,42 @@
         });
     }
 
-    /* Header shadow on scroll */
-    const storeHeader = document.getElementById('storeHeader');
-    if (storeHeader) {
-        window.addEventListener('scroll', function () {
-            storeHeader.classList.toggle('shadow-card', window.scrollY > 8);
-        });
-    }
-
     /* FAQ accordion */
     function toggleFaq(index) {
         const answer = document.getElementById('faq-answer-' + index);
         const icon = document.getElementById('faq-icon-' + index);
         if (!answer || !icon) return;
-
         const isHidden = answer.classList.toggle('hidden');
         icon.classList.toggle('rotate-45', !isHidden);
-
         const button = answer.previousElementSibling;
         if (button) button.setAttribute('aria-expanded', String(!isHidden));
     }
+
+    /* Products row scroll buttons */
+    (function () {
+        const wrapper = document.getElementById('productsRowWrapper');
+        const leftBtn = document.getElementById('productsRowScrollLeft');
+        const rightBtn = document.getElementById('productsRowScrollRight');
+        if (!wrapper || !leftBtn || !rightBtn) return;
+
+        function update() {
+            const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
+            leftBtn.classList.toggle('hidden', wrapper.scrollLeft <= 0);
+            rightBtn.classList.toggle('hidden', wrapper.scrollLeft >= maxScroll - 5);
+        }
+
+        leftBtn.addEventListener('click', () => {
+            wrapper.scrollBy({ left: -wrapper.clientWidth, behavior: 'smooth' });
+            setTimeout(update, 400);
+        });
+        rightBtn.addEventListener('click', () => {
+            wrapper.scrollBy({ left: wrapper.clientWidth, behavior: 'smooth' });
+            setTimeout(update, 400);
+        });
+        wrapper.addEventListener('scroll', update);
+        window.addEventListener('resize', update);
+        update();
+    })();
 </script>
 
 </body>

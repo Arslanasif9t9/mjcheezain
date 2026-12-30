@@ -382,6 +382,15 @@
 @endsection
 
 @section('script')
+<script>
+    window.SB_INITIAL_STATE = @json($initialState);
+    window.SB_CSRF = '{{ csrf_token() }}';
+    window.SB_ROUTES = {
+        save: '{{ route('vendor.store.builder.save') }}',
+        publish: '{{ route('vendor.store.builder.publish') }}',
+        preview: '{{ route('vendor.store.preview') }}',
+    };
+</script>
 <script src="{{ asset('js/vendor_navbar.js') }}"></script>
 <script src="{{ asset('js/vendor_store_builder.js') }}"></script>
 @endsection

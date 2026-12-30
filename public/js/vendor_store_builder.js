@@ -1,23 +1,23 @@
 (function () {
     'use strict';
 
-    // Default state — dummy content so preview shows something immediately
-    const DEFAULT_STATE = {
-        heroImage: 'https://picsum.photos/seed/sbhero/1600/720',
-        heroTitle: 'Timeless elegance, stitched for you',
-        heroSubtitle: 'Discover our latest pret collection — premium fabrics, hand-finished details, and delivery across Pakistan.',
-        about: "Started in 2024 with a simple idea: every customer deserves a wardrobe that feels personal. What began as a small home studio in Lahore is now a trusted name for hand-finished products, thoughtful detailing, and reliable delivery across Pakistan.",
-        faqs: [
-            { q: 'How long does delivery take?', a: 'Orders are dispatched within 2–3 working days. Delivery across Pakistan usually takes 3–5 working days after dispatch.' },
-            { q: 'Do you accept returns or exchanges?', a: 'Yes — unworn items with original packaging can be returned within 7 days of delivery. Please see the platform return policy for details.' },
-            { q: 'Which payment methods are available?', a: 'You can pay online via card or choose Cash on Delivery. COD orders include a Rs. 100 admin fee.' },
-        ],
+    const MAX_FAQS = 5;
+    const INITIAL = window.SB_INITIAL_STATE || {};
+    const ROUTES = window.SB_ROUTES || {};
+    const CSRF = window.SB_CSRF || '';
+
+    // State — carries form values + File object (if newly selected) + preview URL
+    const state = {
+        heroImage: INITIAL.heroImage || '',
+        heroImagePath: INITIAL.heroImagePath || '',
+        heroImageFile: null,
+        heroTitle: INITIAL.heroTitle || '',
+        heroSubtitle: INITIAL.heroSubtitle || '',
+        about: INITIAL.about || '',
+        faqs: Array.isArray(INITIAL.faqs) ? INITIAL.faqs.slice() : [],
     };
 
-    const MAX_FAQS = 5;
-    const state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-
-    // Elements
+    // Element references
     const heroImageInput = document.getElementById('heroImageInput');
     const heroUploadDrop = document.getElementById('heroUploadDrop');
     const heroUploadEmpty = document.getElementById('heroUploadEmpty');
@@ -47,7 +47,7 @@
     const publishBtn = document.getElementById('publishBtn');
     const draftBadge = document.getElementById('draftBadge');
 
-    // ---------- Helpers ----------
+    // Helpers
     function escapeHtml(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
@@ -97,7 +97,6 @@
             faqList.appendChild(item);
         });
 
-        // Bind events
         faqList.querySelectorAll('.faq-q').forEach(function (inp) {
             inp.addEventListener('input', function (e) {
                 const i = parseInt(e.target.dataset.idx, 10);
@@ -121,7 +120,6 @@
             });
         });
 
-        // Counter + max state
         faqCounter.textContent = state.faqs.length + ' / ' + MAX_FAQS;
         if (state.faqs.length >= MAX_FAQS) {
             addFaqBtn.classList.add('opacity-40', 'pointer-events-none');
@@ -143,21 +141,25 @@
         renderFaqs();
     }
 
-    // ---------- Preview sync ----------
+    // Preview sync (debounced)
     let updateTimer = null;
     function scheduleUpdate() {
         if (updateTimer) clearTimeout(updateTimer);
         updateTimer = setTimeout(sendToPreview, 120);
     }
 
-    function sendToPreview() {
-        const payload = {
+    function buildPreviewPayload() {
+        return {
             heroImage: state.heroImage || '',
             heroTitle: state.heroTitle || '',
             heroSubtitle: state.heroSubtitle || '',
             about: state.about || '',
             faqs: state.faqs.slice(),
         };
+    }
+
+    function sendToPreview() {
+        const payload = buildPreviewPayload();
         [previewIframe, mobilePreviewIframe].forEach(function (iframe) {
             if (iframe && iframe.contentWindow) {
                 iframe.contentWindow.postMessage({ type: 'store-preview-update', data: payload }, '*');
@@ -168,20 +170,13 @@
     window.addEventListener('message', function (ev) {
         if (!ev.data || typeof ev.data !== 'object') return;
         if (ev.data.type === 'store-preview-ready') {
-            const payload = {
-                heroImage: state.heroImage || '',
-                heroTitle: state.heroTitle || '',
-                heroSubtitle: state.heroSubtitle || '',
-                about: state.about || '',
-                faqs: state.faqs.slice(),
-            };
             if (ev.source) {
-                ev.source.postMessage({ type: 'store-preview-update', data: payload }, '*');
+                ev.source.postMessage({ type: 'store-preview-update', data: buildPreviewPayload() }, '*');
             }
         }
     });
 
-    // ---------- Form bindings ----------
+    // Form bindings
     heroTitleInput.addEventListener('input', function () {
         state.heroTitle = heroTitleInput.value;
         updateCounts();
@@ -214,7 +209,9 @@
         }
         const reader = new FileReader();
         reader.onload = function (ev) {
-            state.heroImage = ev.target.result;
+            state.heroImage = ev.target.result;   // data URL for preview
+            state.heroImageFile = file;           // File object for upload on save
+            state.heroImagePath = '';             // will be set from server response
             renderHeroPreview();
             scheduleUpdate();
         };
@@ -224,12 +221,14 @@
     heroImageRemove.addEventListener('click', function (e) {
         e.stopPropagation();
         state.heroImage = '';
+        state.heroImageFile = null;
+        state.heroImagePath = '';
         heroImageInput.value = '';
         renderHeroPreview();
         scheduleUpdate();
     });
 
-    // Add FAQ
+    // FAQ add
     addFaqBtn.addEventListener('click', function () {
         if (state.faqs.length >= MAX_FAQS) return;
         state.faqs.push({ q: '', a: '' });
@@ -266,14 +265,102 @@
         }
     });
 
-    // Save / Publish (dummy — no backend yet)
-    saveDraftBtn.addEventListener('click', function () {
-        showToast('Draft saved (frontend demo).', true);
+    // Save / Publish
+    function buildFormData() {
+        const fd = new FormData();
+        fd.append('hero_title', state.heroTitle || '');
+        fd.append('hero_subtitle', state.heroSubtitle || '');
+        fd.append('about_text', state.about || '');
+        fd.append('faqs', JSON.stringify(state.faqs || []));
+
+        if (state.heroImageFile) {
+            fd.append('hero_image', state.heroImageFile);
+            fd.append('remove_hero_image', '0');
+        } else if (state.heroImagePath) {
+            fd.append('remove_hero_image', '0');
+        } else {
+            fd.append('remove_hero_image', '1');
+        }
+
+        return fd;
+    }
+
+    async function submitSave(url) {
+        if (!url) {
+            showToast('Route not configured.', false);
+            return null;
+        }
+        const fd = buildFormData();
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': CSRF,
+                    'Accept': 'application/json',
+                },
+                body: fd,
+            });
+            return await res.json();
+        } catch (err) {
+            console.error(err);
+            return { success: false, message: 'Network error — please retry.' };
+        }
+    }
+
+    saveDraftBtn.addEventListener('click', async function () {
+        const btn = this;
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin text-[11px]"></i> Saving...';
+
+        const result = await submitSave(ROUTES.save);
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+
+        if (result && result.success) {
+            // Sync updated path back to state
+            if (result.hero_image_path !== undefined) {
+                state.heroImagePath = result.hero_image_path || '';
+                if (result.hero_image_url) {
+                    state.heroImage = result.hero_image_url;
+                    renderHeroPreview();
+                }
+            }
+            state.heroImageFile = null; // file is now on server
+            showToast(result.message || 'Draft saved.', true);
+        } else {
+            showToast((result && result.message) || 'Save failed.', false);
+        }
     });
-    publishBtn.addEventListener('click', function () {
-        draftBadge.innerHTML = '<i class="fas fa-circle-check text-[10px]"></i> Published';
-        draftBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 border border-green-100 text-[11px] font-bold text-green-700';
-        showToast('Published! (frontend demo)', true);
+
+    publishBtn.addEventListener('click', async function () {
+        const btn = this;
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin text-[11px]"></i> Publishing...';
+
+        const result = await submitSave(ROUTES.publish);
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+
+        if (result && result.success) {
+            if (result.hero_image_path !== undefined) {
+                state.heroImagePath = result.hero_image_path || '';
+                if (result.hero_image_url) {
+                    state.heroImage = result.hero_image_url;
+                    renderHeroPreview();
+                }
+            }
+            state.heroImageFile = null;
+
+            draftBadge.innerHTML = '<i class="fas fa-circle-check text-[10px]"></i> Published';
+            draftBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 border border-green-100 text-[11px] font-bold text-green-700';
+            showToast(result.message || 'Published!', true);
+        } else {
+            showToast((result && result.message) || 'Publish failed.', false);
+        }
     });
 
     function showToast(message, ok) {
@@ -287,10 +374,10 @@
             t.style.transition = 'opacity .3s';
             t.style.opacity = '0';
             setTimeout(function () { t.remove(); }, 350);
-        }, 2000);
+        }, 2400);
     }
 
-    // ---------- Init ----------
+    // Init
     function init() {
         populateFormFromState();
 

@@ -220,14 +220,16 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // ============ TEMP: Store Builder (frontend preview only — no DB yet) ============
+// ============ Store Builder + Preview ============
 Route::middleware(['auth'])->group(function () {
-    Route::get('/vendor/store-builder', function () {
-        return view('vendor.store-builder');
-    })->name('vendor.store.builder');
-
-    Route::get('/vendor-store/preview', function () {
-        return view('vendor-store.preview');
-    })->name('vendor.store.preview');
+    Route::get('/vendor/store-builder', [\App\Http\Controllers\StoreBuilderController::class, 'edit'])
+        ->name('vendor.store.builder');
+    Route::post('/vendor/store-builder/save', [\App\Http\Controllers\StoreBuilderController::class, 'save'])
+        ->name('vendor.store.builder.save');
+    Route::post('/vendor/store-builder/publish', [\App\Http\Controllers\StoreBuilderController::class, 'publish'])
+        ->name('vendor.store.builder.publish');
+    Route::get('/vendor-store/preview', [\App\Http\Controllers\StoreBuilderController::class, 'preview'])
+        ->name('vendor.store.preview');
 });
 
 
