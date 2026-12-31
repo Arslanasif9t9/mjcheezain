@@ -133,9 +133,9 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/product/{id}', [HomeController::class, 'product']);
 Route::get('/vendor-products/{id}', [HomeController::class, 'vendorProducts']);
 
-Route::get('/vendor-store/{id}', function ($id) {
-    return view('vendor-store.show', ['vendorId' => $id]);
-})->name('vendor.store.show');
+Route::get('/vendor-store/{id}', [\App\Http\Controllers\VendorStoreController::class, 'show'])
+    ->where('id', '[0-9]+')
+    ->name('vendor.store.show');
 
 // Footer pages go through the controller so the shared site header
 // gets the logged-in user's data (profile image, dashboard link).

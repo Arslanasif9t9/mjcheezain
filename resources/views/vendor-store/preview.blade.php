@@ -1,23 +1,26 @@
 @php
+    $isPreview = $isPreview ?? true;
     $vName = optional($vendorBasicInfo)->store_name ?? optional($vendorBasicInfo)->full_name ?? (auth()->user()->full_name ?? 'Your Store');
-    $vTagline = $vendorBasicInfo->store_description ?? 'Store tagline appears here';
-    $vCity = $vendorBasicInfo->city ?? '';
+    $vTagline = optional($vendorBasicInfo)->store_description ?? 'Store tagline appears here';
+    $vCity = optional($vendorBasicInfo)->city ?? '';
     $vMemberSince = optional($vendorBasicInfo)->updated_at ? date('Y', strtotime($vendorBasicInfo->updated_at)) : date('Y');
     $vInitials = collect(explode(' ', $vName))->map(fn ($w) => strtoupper($w[0] ?? ''))->take(2)->implode('');
 
-    $heroImageUrl = $page && $page->hero_image ? asset('storage/' . $page->hero_image) : '';
-    $heroTitle = $page->hero_title ?? $vName;
-    $heroSubtitle = $page->hero_subtitle ?? 'Short subtitle describing your store.';
-
-    $aboutText = $page->about_text ?? 'About text appears here...';
+    $heroImageUrl = '';
+    if (optional($page)->hero_image) {
+        $p = $page->hero_image;
+        $heroImageUrl = str_starts_with($p, 'uploads/') ? asset($p) : asset('storage/' . $p);
+    }
+    $heroTitle = optional($page)->hero_title ?? $vName;
+    $heroSubtitle = optional($page)->hero_subtitle ?? 'Short subtitle describing your store.';
+    $aboutText = optional($page)->about_text ?? 'About text appears here...';
 
     $faqs = [];
-    if ($page && $page->faqs) {
+    if (optional($page)->faqs) {
         $decoded = json_decode($page->faqs, true);
         if (is_array($decoded)) $faqs = $decoded;
     }
 
-    // Products JSON for JS buildProductCard
     $productsJson = $products->map(function ($p) use ($productImages) {
         return [
             'id' => $p->id,
@@ -38,7 +41,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Store Preview</title>
+    <title>{{ $isPreview ? 'Store Preview' : $vName . ' | MJ Cheezain' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,10 +51,7 @@
                 extend: {
                     colors: { brand: '#E85D85' },
                     fontFamily: { sans: ['Poppins', 'sans-serif'] },
-                    boxShadow: {
-                        card: '0 8px 24px rgba(232,93,133,.08)',
-                        cardlg: '0 16px 40px rgba(232,93,133,.12)',
-                    },
+                    boxShadow: { card: '0 8px 24px rgba(232,93,133,.08)', cardlg: '0 16px 40px rgba(232,93,133,.12)' },
                 },
             },
         };
@@ -60,86 +60,38 @@
         body { font-family: 'Poppins', sans-serif; }
         .brand-gradient { background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%); }
         .brand-gradient-soft { background: linear-gradient(135deg, #FFF6F0 0%, #FDEFF5 100%); }
-
         .hero-overlay {
-            background:
-                linear-gradient(to bottom, rgba(17,24,39,0.55) 0%, rgba(17,24,39,0) 35%),
-                linear-gradient(105deg, rgba(17,24,39,0.78) 0%, rgba(17,24,39,0.45) 45%, rgba(17,24,39,0.10) 100%);
+            background: linear-gradient(to bottom, rgba(17,24,39,.55) 0%, rgba(17,24,39,0) 35%), linear-gradient(105deg, rgba(17,24,39,.78) 0%, rgba(17,24,39,.45) 45%, rgba(17,24,39,.10) 100%);
         }
-
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        .store-header {
-            background: transparent;
-            border-bottom: 1px solid transparent;
-            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        .store-header.is-scrolled {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom-color: #FDE7EE;
-            box-shadow: 0 4px 20px rgba(232, 93, 133, 0.08);
-        }
-
-        .store-header .sh-store-name { color: #111827; transition: color 0.3s; }
-        .store-header .sh-store-tagline { color: #9ca3af; transition: color 0.3s; }
-        .store-header .sh-nav-link { color: #4b5563; transition: all 0.2s; }
+        .store-header { background: transparent; border-bottom: 1px solid transparent; transition: background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+        .store-header.is-scrolled { background: rgba(255,255,255,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: #FDE7EE; box-shadow: 0 4px 20px rgba(232,93,133,.08); }
+        .store-header .sh-store-name { color: #111827; transition: color .3s; }
+        .store-header .sh-store-tagline { color: #9ca3af; transition: color .3s; }
+        .store-header .sh-nav-link { color: #4b5563; transition: all .2s; }
         .store-header .sh-nav-link:hover { color: #E85D85; background: #fdf2f8; }
-        .store-header .sh-logo-box { background: linear-gradient(115deg, #FF7DA0, #FFC275); color: #fff; transition: all 0.3s; }
-        .store-header .sh-back-btn { color: #E85D85; background: #fdf2f8; border: 1px solid #fce7f3; transition: all 0.3s; }
+        .store-header .sh-logo-box { background: linear-gradient(115deg,#FF7DA0,#FFC275); color: #fff; transition: all .3s; }
+        .store-header .sh-back-btn { color: #E85D85; background: #fdf2f8; border: 1px solid #fce7f3; transition: all .3s; }
         .store-header .sh-back-btn:hover { background: #fce7f3; }
-        .store-header .sh-mobile-btn { color: #6b7280; background: #fff; border: 1px solid #fce7f3; transition: all 0.3s; }
+        .store-header .sh-mobile-btn { color: #6b7280; background: #fff; border: 1px solid #fce7f3; transition: all .3s; }
         .store-header .sh-mobile-btn:hover { color: #E85D85; border-color: #fbcfe8; }
-
         .store-header:not(.is-scrolled) .sh-store-name { color: #fff; }
-        .store-header:not(.is-scrolled) .sh-store-tagline { color: rgba(255, 255, 255, 0.75); }
-        .store-header:not(.is-scrolled) .sh-nav-link { color: rgba(255, 255, 255, 0.9); }
-        .store-header:not(.is-scrolled) .sh-nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.15); }
-        .store-header:not(.is-scrolled) .sh-logo-box {
-            background: rgba(255, 255, 255, 0.18);
-            color: #fff;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-        .store-header:not(.is-scrolled) .sh-back-btn {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-        .store-header:not(.is-scrolled) .sh-back-btn:hover { background: rgba(255, 255, 255, 0.25); color: #fff; }
-        .store-header:not(.is-scrolled) .sh-mobile-btn {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-        .store-header:not(.is-scrolled) .sh-mobile-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
-
-        .pv-scroll-btn {
-            background: rgba(255,255,255,0.9);
-            box-shadow: 0 2px 8px rgba(17,24,39,0.12);
-            border-radius: 9999px;
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #374151;
-            transition: background 0.2s;
-        }
+        .store-header:not(.is-scrolled) .sh-store-tagline { color: rgba(255,255,255,.75); }
+        .store-header:not(.is-scrolled) .sh-nav-link { color: rgba(255,255,255,.9); }
+        .store-header:not(.is-scrolled) .sh-nav-link:hover { color: #fff; background: rgba(255,255,255,.15); }
+        .store-header:not(.is-scrolled) .sh-logo-box { background: rgba(255,255,255,.18); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.3); }
+        .store-header:not(.is-scrolled) .sh-back-btn { color: #fff; background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .store-header:not(.is-scrolled) .sh-back-btn:hover { background: rgba(255,255,255,.25); color: #fff; }
+        .store-header:not(.is-scrolled) .sh-mobile-btn { color: #fff; background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .store-header:not(.is-scrolled) .sh-mobile-btn:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+        .pv-scroll-btn { background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(17,24,39,.12); border-radius: 9999px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #374151; transition: background .2s; }
         .pv-scroll-btn:hover { background: #fff; }
         .pv-scroll-btn.hidden { display: none; }
     </style>
 </head>
 <body class="bg-[#FFF6F0] text-gray-800 antialiased">
 
-{{-- HEADER --}}
 <header id="storeHeader" class="fixed top-0 inset-x-0 z-40 store-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 md:h-[72px] gap-3">
@@ -160,7 +112,7 @@
                 <a href="#faqs" class="sh-nav-link px-3.5 py-2 rounded-full text-sm font-medium transition">FAQs</a>
             </nav>
             <div class="flex items-center gap-2">
-                <a href="#" class="sh-back-btn hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition">
+                <a href="/" class="sh-back-btn hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back to MJ Cheezain
                 </a>
                 <button id="mobileMenuBtn" type="button" class="sh-mobile-btn lg:hidden w-10 h-10 rounded-xl flex items-center justify-center" aria-label="Open menu" aria-expanded="false">
@@ -175,7 +127,7 @@
                 <a href="#reviews" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-pink-50 hover:text-[#E85D85]">Reviews</a>
                 <a href="#faqs" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-pink-50 hover:text-[#E85D85]">FAQs</a>
                 <div class="border-t border-pink-50 my-1"></div>
-                <a href="#" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#E85D85] hover:bg-pink-50">
+                <a href="/" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#E85D85] hover:bg-pink-50">
                     <i class="fas fa-arrow-left text-[11px]"></i> Back to MJ Cheezain
                 </a>
             </div>
@@ -183,7 +135,6 @@
     </div>
 </header>
 
-{{-- HERO --}}
 <section class="relative overflow-hidden">
     <div class="relative min-h-[420px] md:min-h-[540px] flex items-end md:items-center">
         <div id="pvHeroBg" class="absolute inset-0 bg-gradient-to-br from-[#FF7DA0] via-[#FFC275] to-[#FF9F5A] {{ $heroImageUrl ? 'hidden' : '' }}"></div>
@@ -192,8 +143,7 @@
         <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 md:pt-32 pb-12 md:pb-20">
             <div class="max-w-2xl">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[11px] font-semibold mb-4">
-                    <i class="fas fa-store text-[10px]"></i>
-                    {{ $vCity ?: 'Pakistan' }} · Member since {{ $vMemberSince }}
+                    <i class="fas fa-store text-[10px]"></i> {{ $vCity ?: 'Pakistan' }} · Member since {{ $vMemberSince }}
                 </span>
                 <h1 id="pvHeroTitle" class="text-white text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight drop-shadow-lg">{{ $heroTitle }}</h1>
                 <p id="pvHeroSubtitle" class="text-white/85 text-sm sm:text-base md:text-lg mt-3 md:mt-4 max-w-xl leading-relaxed">{{ $heroSubtitle }}</p>
@@ -215,7 +165,6 @@
     </div>
 </section>
 
-{{-- ABOUT --}}
 <section id="about" class="scroll-mt-24 py-12 md:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-10 items-start">
@@ -267,7 +216,6 @@
     </div>
 </section>
 
-{{-- PRODUCTS --}}
 <section id="products" class="scroll-mt-24 pb-12 md:pb-16 relative">
     <div class="px-2 sm:px-6 lg:px-8 max-w-full mx-auto relative">
         <div class="mb-6 sm:mb-8 px-2 sm:px-0 flex items-end justify-between gap-3">
@@ -276,7 +224,7 @@
                 <h2 class="text-xl md:text-2xl font-bold text-gray-900 mt-2">Shop from {{ $vName }}</h2>
                 <p class="text-xs md:text-sm text-gray-500 mt-1">Swipe or scroll sideways — approved products appear automatically.</p>
             </div>
-            <a href="#" class="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-[#E85D85] hover:underline shrink-0">
+            <a href="/vendor-products/{{ $vendorBasicInfo->user_id ?? '' }}" class="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-[#E85D85] hover:underline shrink-0">
                 View all products <i class="fas fa-arrow-right text-[10px]"></i>
             </a>
         </div>
@@ -290,7 +238,6 @@
         <div id="pvProductsSlider" class="relative {{ $products->isEmpty() ? 'hidden' : '' }}">
             <button id="pvScrollLeft" class="pv-scroll-btn absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 hidden" aria-label="Scroll left">&#10094;</button>
             <button id="pvScrollRight" class="pv-scroll-btn absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 hidden" aria-label="Scroll right">&#10095;</button>
-
             <div id="pvProductsWrapper" class="overflow-x-auto scroll-smooth no-scrollbar snap-x snap-mandatory pb-2">
                 <div id="pvProductsRow" class="flex gap-2 sm:gap-6 w-max"></div>
             </div>
@@ -298,7 +245,6 @@
     </div>
 </section>
 
-{{-- REVIEWS --}}
 <section id="reviews" class="scroll-mt-24 pb-12 md:pb-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mb-6">
@@ -330,7 +276,6 @@
                         Reviews are collected automatically from delivered orders. The vendor cannot modify them.
                     </div>
                 </div>
-
                 <div class="space-y-3">
                     @foreach($reviews as $review)
                         <div class="bg-white rounded-2xl border border-pink-100 p-4 md:p-5 shadow-card">
@@ -362,7 +307,6 @@
     </div>
 </section>
 
-{{-- FAQS --}}
 <section id="faqs" class="scroll-mt-24 pb-12 md:pb-16">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-6">
@@ -379,7 +323,6 @@
     </div>
 </section>
 
-{{-- CTA + FOOTER --}}
 <section class="pb-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="rounded-3xl brand-gradient p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-cardlg">
@@ -403,32 +346,28 @@
 </footer>
 
 <script src="{{ asset('js/product-card.js') }}?v={{ @filemtime(public_path('js/product-card.js')) ?: 1 }}"></script>
-
 <script>
-window.PV_PRODUCTS = @json($productsJson);
-window.PV_INITIAL_FAQ = @json($faqs);
+    window.PV_IS_PREVIEW = @json($isPreview);
+    window.PV_PRODUCTS = @json($productsJson);
+    window.PV_INITIAL_FAQ = @json($faqs);
 </script>
-
 <script>
 (function () {
     'use strict';
+    var isPreview = !!window.PV_IS_PREVIEW;
 
-    /* -------- Scroll detection for transparent header -------- */
-    const storeHeader = document.getElementById('storeHeader');
+    var storeHeader = document.getElementById('storeHeader');
     if (storeHeader) {
-        const updateHeader = () => {
-            storeHeader.classList.toggle('is-scrolled', window.scrollY > 40);
-        };
+        var updateHeader = function () { storeHeader.classList.toggle('is-scrolled', window.scrollY > 40); };
         window.addEventListener('scroll', updateHeader, { passive: true });
         updateHeader();
     }
 
-    /* -------- Mobile menu -------- */
-    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
+    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', function () {
-            const isHidden = mobileMenu.classList.toggle('hidden');
+            var isHidden = mobileMenu.classList.toggle('hidden');
             mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
         });
         document.querySelectorAll('#mobileMenu a').forEach(function (link) {
@@ -439,7 +378,6 @@ window.PV_INITIAL_FAQ = @json($faqs);
         });
     }
 
-    /* -------- Products — real data via buildProductCard -------- */
     function renderProducts() {
         var row = document.getElementById('pvProductsRow');
         if (!row || typeof window.buildProductCard !== 'function') return;
@@ -447,114 +385,57 @@ window.PV_INITIAL_FAQ = @json($faqs);
         if (!products.length) return;
         row.innerHTML = '';
         products.forEach(function (p) {
-            var prod = {
-                id: p.id,
-                name: p.name,
-                selling_price: p.selling_price,
-                mrp: p.mrp,
-                category: p.category,
-                rating: p.rating,
-            };
+            var prod = { id: p.id, name: p.name, selling_price: p.selling_price, mrp: p.mrp, category: p.category, rating: p.rating };
             var card = window.buildProductCard(prod, p.image_url, 'slider');
             row.appendChild(card);
         });
         updateScrollButtons();
     }
 
-    /* -------- Scroll buttons -------- */
     var wrapper = document.getElementById('pvProductsWrapper');
     var leftBtn = document.getElementById('pvScrollLeft');
     var rightBtn = document.getElementById('pvScrollRight');
-
     function updateScrollButtons() {
         if (!wrapper || !leftBtn || !rightBtn) return;
         var maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
         leftBtn.classList.toggle('hidden', wrapper.scrollLeft <= 0);
         rightBtn.classList.toggle('hidden', wrapper.scrollLeft >= maxScroll - 5);
     }
-
     if (wrapper && leftBtn && rightBtn) {
-        leftBtn.addEventListener('click', function () {
-            wrapper.scrollBy({ left: -wrapper.clientWidth, behavior: 'smooth' });
-            setTimeout(updateScrollButtons, 400);
-        });
-        rightBtn.addEventListener('click', function () {
-            wrapper.scrollBy({ left: wrapper.clientWidth, behavior: 'smooth' });
-            setTimeout(updateScrollButtons, 400);
-        });
+        leftBtn.addEventListener('click', function () { wrapper.scrollBy({ left: -wrapper.clientWidth, behavior: 'smooth' }); setTimeout(updateScrollButtons, 400); });
+        rightBtn.addEventListener('click', function () { wrapper.scrollBy({ left: wrapper.clientWidth, behavior: 'smooth' }); setTimeout(updateScrollButtons, 400); });
         wrapper.addEventListener('scroll', updateScrollButtons);
         window.addEventListener('resize', updateScrollButtons);
     }
 
-    /* -------- Block product link clicks inside preview -------- */
     document.addEventListener('click', function (e) {
+        if (!isPreview) return;
         var link = e.target.closest('a[href]');
         if (!link) return;
         var href = link.getAttribute('href') || '';
-        if (href.startsWith('/product/')) {
-            e.preventDefault();
-        }
+        if (href.startsWith('/product/')) e.preventDefault();
     });
 
-    /* -------- Parent ↔ Preview postMessage -------- */
-    function applyData(data) {
-        if (!data || typeof data !== 'object') return;
-
-        var heroImg = document.getElementById('pvHeroImage');
-        var heroBg = document.getElementById('pvHeroBg');
-        if (heroImg && heroBg) {
-            if (data.heroImage) {
-                heroImg.src = data.heroImage;
-                heroImg.classList.remove('hidden');
-                heroBg.classList.add('hidden');
-            } else {
-                heroImg.src = '';
-                heroImg.classList.add('hidden');
-                heroBg.classList.remove('hidden');
-            }
-        }
-
-        var t = document.getElementById('pvHeroTitle');
-        if (t) t.textContent = data.heroTitle || 'Your Store Title';
-        var s = document.getElementById('pvHeroSubtitle');
-        if (s) s.textContent = data.heroSubtitle || 'Short subtitle describing your store.';
-
-        var about = document.getElementById('pvAbout');
-        if (about) about.textContent = data.about || 'About text appears here...';
-
-        renderFaqs(Array.isArray(data.faqs) ? data.faqs : []);
-    }
+    function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
     function renderFaqs(faqs) {
         var list = document.getElementById('pvFaqList');
         var empty = document.getElementById('pvFaqEmpty');
         if (!list) return;
         list.innerHTML = '';
-
-        var filtered = faqs.filter(function (f) { return f && (f.q || f.a); }).slice(0, 5);
-
-        if (filtered.length === 0) {
-            if (empty) empty.classList.remove('hidden');
-            return;
-        }
+        var filtered = (faqs || []).filter(function (f) { return f && (f.q || f.a); }).slice(0, 5);
+        if (!filtered.length) { if (empty) empty.classList.remove('hidden'); return; }
         if (empty) empty.classList.add('hidden');
-
         filtered.forEach(function (f) {
             var wrap = document.createElement('div');
             wrap.className = 'bg-white rounded-2xl border border-pink-100 shadow-card overflow-hidden';
             wrap.innerHTML =
                 '<button type="button" class="pv-faq-toggle w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-pink-50/50 transition" aria-expanded="false">' +
                     '<span class="text-sm font-semibold text-gray-800">' + escapeHtml(f.q || 'Question') + '</span>' +
-                    '<span class="pv-faq-icon w-8 h-8 rounded-full bg-pink-50 text-[#E85D85] flex items-center justify-center shrink-0 transition-transform duration-200">' +
-                        '<i class="fas fa-plus text-xs"></i>' +
-                    '</span>' +
+                    '<span class="pv-faq-icon w-8 h-8 rounded-full bg-pink-50 text-[#E85D85] flex items-center justify-center shrink-0 transition-transform duration-200"><i class="fas fa-plus text-xs"></i></span>' +
                 '</button>' +
-                '<div class="pv-faq-answer hidden px-5 pb-4 -mt-1">' +
-                    '<p class="text-[13px] text-gray-600 leading-relaxed border-t border-pink-50 pt-3">' + escapeHtml(f.a || '') + '</p>' +
-                '</div>';
-
+                '<div class="pv-faq-answer hidden px-5 pb-4 -mt-1"><p class="text-[13px] text-gray-600 leading-relaxed border-t border-pink-50 pt-3">' + escapeHtml(f.a || '') + '</p></div>';
             list.appendChild(wrap);
-
             var btn = wrap.querySelector('.pv-faq-toggle');
             var ans = wrap.querySelector('.pv-faq-answer');
             var icon = wrap.querySelector('.pv-faq-icon');
@@ -566,31 +447,34 @@ window.PV_INITIAL_FAQ = @json($faqs);
         });
     }
 
-    function escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function applyData(data) {
+        if (!data || typeof data !== 'object') return;
+        var heroImg = document.getElementById('pvHeroImage');
+        var heroBg = document.getElementById('pvHeroBg');
+        if (heroImg && heroBg) {
+            if (data.heroImage) { heroImg.src = data.heroImage; heroImg.classList.remove('hidden'); heroBg.classList.add('hidden'); }
+            else { heroImg.src = ''; heroImg.classList.add('hidden'); heroBg.classList.remove('hidden'); }
+        }
+        var t = document.getElementById('pvHeroTitle'); if (t) t.textContent = data.heroTitle || 'Your Store Title';
+        var s = document.getElementById('pvHeroSubtitle'); if (s) s.textContent = data.heroSubtitle || 'Short subtitle describing your store.';
+        var about = document.getElementById('pvAbout'); if (about) about.textContent = data.about || 'About text appears here...';
+        renderFaqs(Array.isArray(data.faqs) ? data.faqs : []);
     }
 
     window.addEventListener('message', function (ev) {
         if (!ev.data || typeof ev.data !== 'object') return;
-        if (ev.data.type === 'store-preview-update' && ev.data.data) {
-            applyData(ev.data.data);
-        }
+        if (ev.data.type === 'store-preview-update' && ev.data.data) applyData(ev.data.data);
     });
-
     if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'store-preview-ready' }, '*');
     }
 
-    /* -------- Init -------- */
     function init() {
         renderProducts();
         renderFaqs(window.PV_INITIAL_FAQ || []);
     }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
 })();
 </script>
 </body>
