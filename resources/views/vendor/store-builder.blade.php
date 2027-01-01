@@ -13,7 +13,7 @@
     .sb-upload-drop { border:1.5px dashed rgba(232,93,133,.35); border-radius:1rem; background:linear-gradient(115deg, rgba(255,125,160,.05), rgba(255,194,117,.05)); padding:18px; text-align:center; cursor:pointer; transition:all .2s; }
     .sb-upload-drop:hover { border-color:#FF7DA0; background:linear-gradient(115deg, rgba(255,125,160,.10), rgba(255,194,117,.10)); }
 
-    /* ===== Layout: mobile = block, desktop = sticky preview ===== */
+    /* ===== Layout ===== */
     .sb-grid { display:block; }
 
     @media (min-width: 1024px) {
@@ -23,33 +23,36 @@
             gap: 1.25rem;
             align-items: start;
         }
+
+        /* Right column — sticky, full viewport height, NO card/box */
         .sb-preview-col {
             position: sticky;
-            top: 1rem;
-            height: calc(100vh - 2rem);
-            max-height: calc(100vh - 2rem);
+            top: 0.75rem;
+            height: calc(100vh - 1.5rem);
+            max-height: calc(100vh - 1.5rem);
             display: flex;
             flex-direction: column;
         }
-        .sb-preview-box {
-            flex: 1;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .sb-preview-head {
+
+        /* Small toolbar above the phone — holds the Desktop button */
+        .sb-preview-toolbar {
             flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 0 6px 0;
         }
-        .sb-phone-wrap {
+
+        /* Stage — transparent, fills remaining height */
+        .sb-phone-stage {
             flex: 1;
             min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
-            padding: 0 0.75rem 0.75rem;
+            background: transparent;
         }
+
+        /* Phone frame — dark bezel only, no outer box */
         .sb-phone-frame {
             width: 375px;
             max-width: 100%;
@@ -61,6 +64,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            box-shadow: 0 20px 50px rgba(17,24,39,.28);
         }
         .sb-phone-frame iframe {
             flex: 1;
@@ -73,9 +77,31 @@
         }
     }
 
-    /* Small desktop / short laptop screens — keep phone usable */
+    /* Desktop preview button — animated pulse */
+    .sb-desktop-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 9999px;
+        background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(255,125,160,.45);
+        animation: sbPulse 2s ease-in-out infinite;
+        transition: transform .2s ease;
+    }
+    .sb-desktop-fab:hover { color: #fff; transform: scale(1.06); }
+    .sb-desktop-fab i { font-size: 11px; }
+    @keyframes sbPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(255,125,160,.45); }
+        50%      { transform: scale(1.07); box-shadow: 0 10px 26px rgba(255,125,160,.65); }
+    }
+
+    /* Short laptop screens — keep phone usable */
     @media (min-width: 1024px) and (max-height: 700px) {
-        .sb-phone-wrap { padding: 0 0.5rem 0.5rem; }
         .sb-phone-frame { border-radius: 1.25rem; padding: 6px; }
         .sb-phone-frame iframe { border-radius: 1rem; }
     }
@@ -265,35 +291,25 @@
                 </div>
 
                 <!-- ============================================================ -->
-                <!-- RIGHT COLUMN: sticky phone preview                           -->
+                <!-- RIGHT COLUMN: sticky phone preview (NO box/card)             -->
                 <!-- ============================================================ -->
                 <div class="sb-preview-col hidden lg:flex">
-                    <div class="sb-card sb-preview-box">
 
-                        <!-- Preview head -->
-                        <div class="sb-preview-head flex items-center justify-between gap-2 px-4 py-3 border-b border-pink-50">
-                            <div class="flex items-center gap-2">
-                                <i class="fas fa-eye text-[#E85D85]"></i>
-                                <span class="text-sm font-bold text-gray-900">Live Preview</span>
-                                <span class="px-2 py-0.5 rounded-full bg-green-50 border border-green-100 text-[10px] font-bold text-green-600">Live</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] text-gray-400 hidden xl:inline">Mobile</span>
-                                <a href="{{ route('vendor.store.preview') }}" target="_blank" rel="noopener"
-                                   class="w-9 h-9 rounded-full bg-pink-50 border border-pink-100 text-[#E85D85] flex items-center justify-center hover:bg-pink-100 transition"
-                                   title="Open desktop preview in a new tab">
-                                    <i class="fas fa-up-right-from-square text-[11px]"></i>
-                                </a>
-                            </div>
-                        </div>
+                    <!-- Toolbar with animated Desktop button -->
+                    <div class="sb-preview-toolbar">
+                        <a href="{{ route('vendor.store.preview') }}" target="_blank" rel="noopener"
+                           class="sb-desktop-fab" title="Open desktop preview in a new tab">
+                            <span>Desktop</span>
+                            <i class="fas fa-up-right-from-square"></i>
+                        </a>
+                    </div>
 
-                        <!-- Phone frame — fills remaining height -->
-                        <div class="sb-phone-wrap">
-                            <div class="sb-phone-frame">
-                                <iframe id="previewIframe"
-                                        src="{{ route('vendor.store.preview') }}"
-                                        title="Store preview"></iframe>
-                            </div>
+                    <!-- Phone stage (transparent, full height) -->
+                    <div class="sb-phone-stage">
+                        <div class="sb-phone-frame">
+                            <iframe id="previewIframe"
+                                    src="{{ route('vendor.store.preview') }}"
+                                    title="Store preview"></iframe>
                         </div>
                     </div>
                 </div>
@@ -335,8 +351,54 @@
         publish: '{{ route('vendor.store.builder.publish') }}',
         preview: '{{ route('vendor.store.preview') }}',
     };
-    console.log('[SB] initial state:', window.SB_INITIAL_STATE);
 </script>
 <script src="{{ asset('js/vendor_navbar.js') }}"></script>
 <script src="{{ asset('js/vendor_store_builder.js') }}?v={{ time() }}"></script>
+<script>
+    /* ============================================================
+       Hide MJ Guide floating button on Store Builder page
+       ============================================================ */
+    (function () {
+        function hideGuide() {
+            // 1) Elements with "guide" in id / class / aria-label / title
+            document.querySelectorAll('[id*="guide" i], [class*="guide" i], [aria-label*="guide" i], [title*="guide" i]').forEach(function (el) {
+                try {
+                    if (window.getComputedStyle(el).position === 'fixed') {
+                        el.style.setProperty('display', 'none', 'important');
+                    }
+                } catch (e) { /* ignore */ }
+            });
+
+            // 2) Direct fixed children of body whose text contains "guide"
+            Array.prototype.forEach.call(document.body.children, function (el) {
+                try {
+                    if (window.getComputedStyle(el).position === 'fixed') {
+                        var txt = (el.textContent || '').trim().toLowerCase();
+                        if (txt.includes('guide')) {
+                            el.style.setProperty('display', 'none', 'important');
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+            });
+
+            // 3) Any fixed button/anchor with "guide" text (covers nested wrappers)
+            document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
+                try {
+                    if (window.getComputedStyle(el).position !== 'fixed') return;
+                    var txt = (el.textContent || '').trim().toLowerCase();
+                    if (txt.includes('guide')) {
+                        el.style.setProperty('display', 'none', 'important');
+                    }
+                } catch (e) { /* ignore */ }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            hideGuide();
+            setTimeout(hideGuide, 400);
+            setTimeout(hideGuide, 1200);
+            setTimeout(hideGuide, 2500);
+        });
+    })();
+</script>
 @endsection

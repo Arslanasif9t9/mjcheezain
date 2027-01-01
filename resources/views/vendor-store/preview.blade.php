@@ -6,6 +6,11 @@
     $vMemberSince = optional($vendorBasicInfo)->updated_at ? date('Y', strtotime($vendorBasicInfo->updated_at)) : date('Y');
     $vInitials = collect(explode(' ', $vName))->map(fn ($w) => strtoupper($w[0] ?? ''))->take(2)->implode('');
 
+    // Vendor logo — profile picture
+    $vLogo = optional($vendorBasicInfo)->profile_picture
+        ? asset('storage/vendor/profile/' . $vendorBasicInfo->profile_picture)
+        : '';
+
     $heroImageUrl = '';
     if (optional($page)->hero_image) {
         $p = $page->hero_image;
@@ -60,31 +65,39 @@
         body { font-family: 'Poppins', sans-serif; }
         .brand-gradient { background: linear-gradient(115deg, #FF7DA0 0%, #FFC275 100%); }
         .brand-gradient-soft { background: linear-gradient(135deg, #FFF6F0 0%, #FDEFF5 100%); }
+
         .hero-overlay {
             background: linear-gradient(to bottom, rgba(17,24,39,.55) 0%, rgba(17,24,39,0) 35%), linear-gradient(105deg, rgba(17,24,39,.78) 0%, rgba(17,24,39,.45) 45%, rgba(17,24,39,.10) 100%);
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ============ TRANSPARENT HEADER ============ */
         .store-header { background: transparent; border-bottom: 1px solid transparent; transition: background .3s ease, border-color .3s ease, box-shadow .3s ease; }
         .store-header.is-scrolled { background: rgba(255,255,255,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: #FDE7EE; box-shadow: 0 4px 20px rgba(232,93,133,.08); }
+
         .store-header .sh-store-name { color: #111827; transition: color .3s; }
         .store-header .sh-store-tagline { color: #9ca3af; transition: color .3s; }
         .store-header .sh-nav-link { color: #4b5563; transition: all .2s; }
         .store-header .sh-nav-link:hover { color: #E85D85; background: #fdf2f8; }
         .store-header .sh-logo-box { background: linear-gradient(115deg,#FF7DA0,#FFC275); color: #fff; transition: all .3s; }
+        .store-header .sh-logo-img { border: 1px solid rgba(232,93,133,.18); background: #fff; transition: border-color .3s; }
         .store-header .sh-back-btn { color: #E85D85; background: #fdf2f8; border: 1px solid #fce7f3; transition: all .3s; }
         .store-header .sh-back-btn:hover { background: #fce7f3; }
         .store-header .sh-mobile-btn { color: #6b7280; background: #fff; border: 1px solid #fce7f3; transition: all .3s; }
         .store-header .sh-mobile-btn:hover { color: #E85D85; border-color: #fbcfe8; }
+
         .store-header:not(.is-scrolled) .sh-store-name { color: #fff; }
         .store-header:not(.is-scrolled) .sh-store-tagline { color: rgba(255,255,255,.75); }
         .store-header:not(.is-scrolled) .sh-nav-link { color: rgba(255,255,255,.9); }
         .store-header:not(.is-scrolled) .sh-nav-link:hover { color: #fff; background: rgba(255,255,255,.15); }
         .store-header:not(.is-scrolled) .sh-logo-box { background: rgba(255,255,255,.18); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.3); }
+        .store-header:not(.is-scrolled) .sh-logo-img { border-color: rgba(255,255,255,.45); }
         .store-header:not(.is-scrolled) .sh-back-btn { color: #fff; background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
         .store-header:not(.is-scrolled) .sh-back-btn:hover { background: rgba(255,255,255,.25); color: #fff; }
         .store-header:not(.is-scrolled) .sh-mobile-btn { color: #fff; background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
         .store-header:not(.is-scrolled) .sh-mobile-btn:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+
         .pv-scroll-btn { background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(17,24,39,.12); border-radius: 9999px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #374151; transition: background .2s; }
         .pv-scroll-btn:hover { background: #fff; }
         .pv-scroll-btn.hidden { display: none; }
@@ -96,7 +109,17 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 md:h-[72px] gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <span class="sh-logo-box w-10 h-10 md:w-11 md:h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 shadow-card">{{ $vInitials }}</span>
+
+                {{-- Logo: vendor profile picture, fallback to initials --}}
+                @if($vLogo)
+                    <img src="{{ $vLogo }}" alt="{{ $vName }}"
+                         class="sh-logo-img w-10 h-10 md:w-11 md:h-11 rounded-xl object-cover shrink-0 shadow-card"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <span class="sh-logo-box w-10 h-10 md:w-11 md:h-11 rounded-xl font-bold text-sm items-center justify-center shrink-0 shadow-card" style="display:none;">{{ $vInitials }}</span>
+                @else
+                    <span class="sh-logo-box w-10 h-10 md:w-11 md:h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 shadow-card">{{ $vInitials }}</span>
+                @endif
+
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <span class="sh-store-name font-bold text-sm md:text-base truncate">{{ $vName }}</span>
@@ -184,7 +207,17 @@
             </div>
             <div class="brand-gradient-soft rounded-3xl border border-pink-100 p-6 md:p-7 shadow-card">
                 <div class="flex items-center gap-3 mb-5">
-                    <span class="w-14 h-14 rounded-2xl brand-gradient text-white font-bold text-lg flex items-center justify-center shadow-card">{{ $vInitials }}</span>
+
+                    {{-- Store card logo --}}
+                    @if($vLogo)
+                        <img src="{{ $vLogo }}" alt="{{ $vName }}"
+                             class="w-14 h-14 rounded-2xl object-cover border border-pink-100 bg-white shadow-card"
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                        <span class="w-14 h-14 rounded-2xl brand-gradient text-white font-bold text-lg items-center justify-center shadow-card" style="display:none;">{{ $vInitials }}</span>
+                    @else
+                        <span class="w-14 h-14 rounded-2xl brand-gradient text-white font-bold text-lg flex items-center justify-center shadow-card">{{ $vInitials }}</span>
+                    @endif
+
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="font-bold text-gray-900 truncate">{{ $vName }}</span>
